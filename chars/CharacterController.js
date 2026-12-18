@@ -56,7 +56,7 @@
       return {
         root, uniform: u,
         update(pd, side, dt) {
-          const tx = pd.x - side * 0.3, tz = pd.z + side * 0.5;
+          const tx = pd.x - side * 0.3, tz = side * Math.max(1.37 + .3, side * (pd.z + side * 0.5)); // o corpo nunca entra na mesa: só o braço se estica
           if (lastX === null) { root.position.set(tx, 0, tz); lastX = tx; lastZ = tz; }
           root.position.x += (tx - root.position.x) * Math.min(1, dt * 15);
           root.position.z += (tz - root.position.z) * Math.min(1, dt * 9);

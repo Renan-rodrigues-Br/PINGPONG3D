@@ -519,7 +519,7 @@
       const keep = this.level === 0 ? 0 : this.level === 1 ? .35 : 1;
       const cap = this.level === 1 ? 160 : 520;
       const H = window.PPHumans && window.PPHumans.count && window.PPHumans.count() > 0; // com a torcida humana, os bonecos sentados saem
-      let list = seats.filter((s, i) => !s.human && !(H && s.sit) && seeded(i * 3.7 + 1) < (s.sit ? .86 : 1) * keep);
+      let list = seats.filter((s, i) => !s.human && !H && seeded(i * 3.7 + 1) < (s.sit ? .86 : 1) * keep);
       if (list.length > cap) { const step = list.length / cap; list = Array.from({ length: cap }, (_, i) => list[Math.floor(i * step)]); }
       if (!list.length) return;
       const n = list.length, G = this.geos, g = new THREE.Group();

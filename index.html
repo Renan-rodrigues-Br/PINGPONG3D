@@ -282,10 +282,10 @@ kbd{display:inline-block;min-width:22px;padding:0 7px;margin:0 2px;border-radius
 @media (max-width:820px){.keyhud{display:none}}
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="arenas.js"></script>
 <script src="crowd-humans.js"></script>
 <script src="crowd-audio.js"></script>
@@ -540,7 +540,7 @@ function mkPlayer(shirt,skin,name,num){
  return{root,hips,torso,legs,arms,world,walk:0,twist:0};
 }
 function posePlayer(pl,pd,side,dt){
- const r=pl.root;const tx=pd.x-side*.32,tz=pd.z+side*.46;
+ const r=pl.root;const tx=pd.x-side*.32,tz=side*Math.max(HL+.3,side*(pd.z+side*.46));
  const ox=r.position.x,oz=r.position.z;
  r.position.x+=(tx-r.position.x)*Math.min(1,dt*9);r.position.z+=(tz-r.position.z)*Math.min(1,dt*9);
  r.rotation.y=side>0?Math.PI:0;
@@ -1110,14 +1110,14 @@ function updatePads(dt){
    target.x=Math.max(-1,Math.min(1,target.x));target.f=Math.max(0,Math.min(1,target.f));
    if(CTRL==='gesto'&&S.state!=='serve'){ // gesto: o atleta vai sozinho para a bola
     let want=0;if(S.state==='rally'&&B.v.z*s>0){const pr=predict(s);want=pr.x*s}
-    target.x+=(Math.max(-1,Math.min(1,want))-target.x)*Math.min(1,dt*7);target.f+=(.5-target.f)*Math.min(1,dt*3)}
-   let tx=target.x*1.0*s,tz=s*(HL+.62-target.f*.57);
-   {const ic=intercept(s);if(ic){tz=s*Math.max(.3,Math.abs(ic.z)+.04);if(CTRL==='gesto')tx=ic.x}}
+    target.x+=(Math.max(-1,Math.min(1,want/1.35))-target.x)*Math.min(1,dt*12);target.f+=(.5-target.f)*Math.min(1,dt*3)}
+   let tx=target.x*1.35*s,tz=s*(HL+.62-target.f*.57);
+   {const ic=intercept(s);if(ic){tz=s*Math.max(HL-.55,Math.abs(ic.z)+.04);if(CTRL==='gesto')tx=ic.x}}
    if(S.state==='serve'&&S.server===s){pd.z+=(s*(HL+.3)-pd.z)*Math.min(1,dt*8)}
    else{pd.x+=(tx-pd.x)*Math.min(1,dt*22);pd.z+=(tz-pd.z)*Math.min(1,dt*22)}
   }else if(isAI(s)){
    const P=AIP[diff];let gx=0,gz=s*(HL+.25),zk=5;
-   if(S.state==='rally'&&B.v.z*s>0){const ic=intercept(s);if(ic){gx=ic.x;gz=s*Math.max(.3,Math.abs(ic.z)+.04);zk=9}else{const pr=predict(s);gx=pr.x+(Math.sin(performance.now()*.003)*P.err)}}
+   if(S.state==='rally'&&B.v.z*s>0){const ic=intercept(s);if(ic){gx=ic.x;gz=s*Math.max(HL-.55,Math.abs(ic.z)+.04);zk=9}else{const pr=predict(s);gx=pr.x+(Math.sin(performance.now()*.003)*P.err)}}
    else if(S.state==='serve'&&S.server===s)gx=Math.sin(performance.now()*.001)*.2;
    const mv=P.sp*dt;pd.x+=Math.max(-mv,Math.min(mv,gx-pd.x));pd.z+=(gz-pd.z)*Math.min(1,dt*zk);
   }else if(pd.tx!==undefined){pd.x+=(pd.tx-pd.x)*Math.min(1,dt*14);pd.z+=(pd.tz-pd.z)*Math.min(1,dt*14)}
