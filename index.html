@@ -109,6 +109,39 @@ body.imm .serve,body.imm .shots{bottom:calc(12px + env(safe-area-inset-bottom))}
 .envnow{font-size:14px;color:var(--mut)}.envnow b{color:var(--ink)}
 .peek{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;background:#3ee07a;color:#06210f;border:0;border-radius:999px;padding:12px 22px;font-weight:900;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #1f8a48}
 .peek[hidden]{display:none}
+/* ---------- controles do celular (body.mob): polegar esquerdo move, polegar direito bate ---------- */
+body.mob{--b:calc(16px + env(safe-area-inset-bottom));--dw:204px}
+body.mob :is(.stage,.stage button){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.mob :is(.shots,.sv,.serve,.tools) button,body.mob .serve{touch-action:none}
+body.mob .shots,body.mob .sv{right:12px;bottom:calc(var(--b) + 76px);width:var(--dw);max-width:none}
+body.mob .shots:not([hidden]),body.mob .spins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.mob .sv{align-items:stretch;gap:6px}body.mob .spins{order:1}
+body.mob :is(.shots,.spins) button{min-width:0;min-height:56px;padding:4px 2px;font-size:13px;border-radius:14px;justify-content:center;background:rgba(10,14,22,.78)}
+body.mob :is(.shots,.spins) button b{font-size:20px;line-height:1.15}
+body.mob .shots button{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+body.mob .shots button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 38%,#0a0e16)}
+body.mob .shots button[data-k="1"]{display:none}
+body.mob .shots button:active,body.mob .spins button:active,body.mob .serve:active{transform:scale(.95)}
+body.mob .spins button.on{background:rgba(30,90,50,.92)}
+body.mob .pwl{text-align:center;font-size:13px}
+body.mob .pw{width:100%;height:16px}
+body.mob .serve,body.mob .serve.hit{left:auto;right:12px;bottom:var(--b);width:var(--dw);min-height:64px;border-radius:18px;font-size:20px;padding:0}
+body.mob .msg{top:calc(128px + env(safe-area-inset-top));width:calc(100% - 32px);transform:translate(-50%,0)}
+body.mob .msg b{font-size:26px}body.mob .msg span{font-size:15px}
+body.mob .shotT{top:30%}body.mob .tmT{top:35%}
+body.mob .chip{left:50%;transform:translateX(-50%);bottom:auto;top:calc(100px + env(safe-area-inset-top));max-width:calc(100% - 24px);width:max-content;font-size:13px;padding:3px 12px}
+body.mob .pad{position:absolute;left:12px;bottom:var(--b);width:calc(100% - var(--dw) - 36px);max-width:220px;height:130px;border:2px dashed rgba(255,255,255,.4);border-radius:20px;display:grid;place-content:center;text-align:center;color:#fff;font-weight:800;font-size:14px;line-height:1.3;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity .4s}
+body.mob .pad b{font-size:26px;display:block}
+body.mob .pad.off{opacity:0}
+.pad[hidden],body:not(.mob) .pad,body:not(.mob) .mobonly,body.mob .pconly{display:none!important}
+@media (max-width:620px){
+ body.mob .sb{left:8px;right:8px;max-width:none;transform:none;display:grid;grid-template-columns:1fr 1fr;top:calc(54px + env(safe-area-inset-top))}
+ body.mob .sb[hidden]{display:none}
+ body.mob .pl{font-size:14px;padding:5px 8px;gap:6px}body.mob .pl .n{flex:1;max-width:none}body.mob .pl:last-child .n{text-align:right}
+ body.mob .pl svg{width:26px;height:18px;display:block}
+ body.mob .tools{left:8px;right:8px;justify-content:flex-end}body.mob #bMenu{margin-right:auto}
+}
+@media (max-height:500px){body.mob .sb{left:12px;transform:none}body.mob .sb[hidden]{display:none}body.mob .msg{top:64px}body.mob .chip{top:60px}body.mob{--b:calc(10px + env(safe-area-inset-bottom))}body.mob .shotT{top:26%}}
 </style>
 <main class="wrap">
   <div class="stage" id="stage">
@@ -130,6 +163,7 @@ body.imm .serve,body.imm .shots{bottom:calc(12px + env(safe-area-inset-bottom))}
       </div>
       <div class="pwl" id="pwl">Força</div><div class="pw"><i id="pwb"></i></div>
     </div>
+    <div class="pad" id="pad" hidden><b>↔</b>Arraste aqui<br>para mover</div>
     <button class="serve" id="bServe" hidden>Sacar</button>
     <div class="shotT" id="shotT"></div><div class="tmT" id="tmT"></div><button class="serve hit" id="bHit" hidden>Bater</button>
     <div class="shots" id="shots" hidden>
@@ -158,7 +192,13 @@ body.imm .serve,body.imm .shots{bottom:calc(12px + env(safe-area-inset-bottom))}
         </div>
         <p class="envnow" id="envNow"></p>
       </div>
-      <div class="card" id="keyCard">
+      <div class="card mobonly" id="touchCard">
+        <h3>Controles no celular</h3>
+        <p class="note"><b style="color:var(--ink)">Mover:</b> arraste o polegar esquerdo em qualquer lugar livre da tela.</p>
+        <p class="note"><b style="color:var(--ink)">Bater com efeito:</b> quando a bola chegar, toque direto em Top, Corte, Lado, Curta, Forte ou Precisão. BATER faz o golpe normal. Se tocar antes da hora, o efeito fica guardado para a próxima batida.</p>
+        <p class="note"><b style="color:var(--ink)">Sacar:</b> arraste para mirar, escolha o efeito, segure SACAR para carregar a força e solte.</p>
+      </div>
+      <div class="card pconly" id="keyCard">
         <h3>Teclas dos golpes</h3>
         <p style="margin:0 0 8px;color:var(--mut);font-size:13px">Segure a tecla e aperte Espaço na hora da batida. Espaço sozinho usa o golpe escolhido nos botões (Normal no começo). Clique num atalho e aperte a nova tecla.</p>
         <div id="keyList" style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center"></div>
@@ -204,8 +244,9 @@ body.imm .serve,body.imm .shots{bottom:calc(12px + env(safe-area-inset-bottom))}
 .how p{margin:0;color:var(--mut)}
 </style>
 <section class="how">
-  <div><h3>Mover a raquete</h3><p>Mova o mouse ou arraste o dedo. Para os lados mira, para cima chega mais perto da mesa. Para bater, aperte Espaço, clique, toque na tela ou no botão Bater no momento em que a bola chega na raquete: PERFEITO dá mais precisão e efeito, ADIANTADO arrisca errar e ATRASADO sai fraco (se não apertar, a raquete devolve atrasada). Mexer a raquete na hora da batida dá mais força e direção. Escolha o golpe nos botões ou nas teclas 1 a 7: Curta, Normal, Forte, Top, Corte, Lado e Precisão. Ou combine na hora: Q + Espaço topspin, E + Espaço efeito lateral, C + Espaço corte, Shift + Espaço smash, Ctrl + Espaço precisão (dá para trocar as teclas no menu).</p></div>
-  <div><h3>Sacar</h3><p>Clique na mesa, aperte Espaço ou toque em Sacar. Mire com o mouse ou o dedo (a mira verde mostra onde a bola vai quicar), escolha o efeito e segure para carregar a força; solte para sacar. O saque troca a cada 2 pontos.</p></div>
+  <div class="mobonly"><h3>No celular</h3><p>Arraste o polegar esquerdo para mover. Com o direito, toque no golpe na hora em que a bola chega: cada botão já bate com aquele efeito, e BATER faz o golpe normal. No saque, arraste para mirar, escolha o efeito e segure SACAR.</p></div>
+  <div class="pconly"><h3>Mover a raquete</h3><p>Mova o mouse ou arraste o dedo. Para os lados mira, para cima chega mais perto da mesa. Para bater, aperte Espaço, clique, toque na tela ou no botão Bater no momento em que a bola chega na raquete: PERFEITO dá mais precisão e efeito, ADIANTADO arrisca errar e ATRASADO sai fraco (se não apertar, a raquete devolve atrasada). Mexer a raquete na hora da batida dá mais força e direção. Escolha o golpe nos botões ou nas teclas 1 a 7: Curta, Normal, Forte, Top, Corte, Lado e Precisão. Ou combine na hora: Q + Espaço topspin, E + Espaço efeito lateral, C + Espaço corte, Shift + Espaço smash, Ctrl + Espaço precisão (dá para trocar as teclas no menu).</p></div>
+  <div class="pconly"><h3>Sacar</h3><p>Clique na mesa, aperte Espaço ou toque em Sacar. Mire com o mouse ou o dedo (a mira verde mostra onde a bola vai quicar), escolha o efeito e segure para carregar a força; solte para sacar. O saque troca a cada 2 pontos.</p></div>
   <div><h3>Jogar online</h3><p>Compartilhe esta página com seu amigo pelo menu de compartilhar do Claude. Os dois escolhem o mesmo código de mesa. Quem entrar primeiro fica do lado de cá.</p></div>
   <div><h3>Regras</h3><p>A bola precisa quicar uma vez do lado de quem recebe. Quem fizer 11 pontos com 2 de vantagem vence.</p></div>
 </section>
@@ -290,7 +331,10 @@ const cam=new THREE.PerspectiveCamera(48,16/9,.05,60);
 // toque = celular/tablet: em partida vira tela cheia e a câmera se adapta à orientação
 let CAMM=0;try{CAMM=+(localStorage.getItem('pp-cam')||0)%3}catch(e){}
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
-function camFov(){const a=cam.aspect;if(a<.8)return CAMM===2?72:62;if(a<1.1)return CAMM===2?66:58;return TOUCH&&a>1.6&&CAMM!==2?50:46}
+// MOB = controle principal é o dedo: painel de botões próprio, arrasto relativo e mesa maior
+const MOB=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('mob',MOB);
+if(MOB){if(!$('stage').requestFullscreen)$('bFull').hidden=true}
+function camFov(){const a=cam.aspect;if(a<.8)return CAMM===2?72:50;if(a<1.1)return CAMM===2?66:58;return TOUCH&&a>1.6&&CAMM!==2?50:46}
 function resize(){const w=cv.clientWidth||800,h=cv.clientHeight||450;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=camFov();cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 
@@ -368,13 +412,17 @@ function drawEnvUI(){
 }
 drawEnvUI();
 $('optA').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;try{ARN.setArena(b.dataset.a)}catch(err){console.warn(err)}drawEnvUI()});
-$('optT').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;try{ARN.setTable(b.dataset.t)}catch(err){console.warn(err)}drawEnvUI()});
+$('optT').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;try{ARN.setTable(b.dataset.t);ballColor()}catch(err){console.warn(err)}drawEnvUI()});
 $('crowdSel').addEventListener('change',()=>{try{ARN.setCrowd(+$('crowdSel').value)}catch(err){}});
 $('bPeek').addEventListener('click',()=>{$('lobby').hidden=true;$('bPeekBack').hidden=false});
 $('bPeekBack').addEventListener('click',()=>{$('lobby').hidden=false;$('bPeekBack').hidden=true});
 
 // bola e anel de quique
-const ball=new THREE.Mesh(new THREE.SphereGeometry(.024,20,14),M('#fffaf0',{emissive:'#ffffff',emissiveIntensity:.18,roughness:.3}));ball.castShadow=true;scene.add(ball);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.024,20,14),M('#ff7a12',{emissive:'#ff5a00',emissiveIntensity:.55,roughness:.35}));ball.castShadow=true;scene.add(ball);
+if(MOB)ball.scale.setScalar(1.6); // só o desenho; a física usa RB
+// bola laranja; na mesa de madeira (tom parecido) fica branca
+function ballColor(){const w=ARN&&ARN.table&&ARN.table()==='wood';ball.material.color.set(w?'#ffffff':'#ff7a12').convertSRGBToLinear();ball.material.emissive.set(w?'#ffffff':'#ff5a00').convertSRGBToLinear();ball.material.emissiveIntensity=w?.3:.55}
+ballColor();
 // alvo amarelo de onde a bola vai quicar
 const ring=new THREE.Group();{const ym=new THREE.MeshBasicMaterial({color:new THREE.Color('#ffd23f').convertSRGBToLinear(),transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide});
  for(const[a,b]of[[.058,.068],[.026,.033]]){const r=new THREE.Mesh(new THREE.RingGeometry(a,b,40),ym);r.rotation.x=-Math.PI/2;ring.add(r)}
@@ -400,7 +448,7 @@ function drawAim(now){
   if(i%2===0){arc[k].position.copy(p);arc[k].material.opacity=.8*(1-k/arc.length)+.15;k++}if(p.y<0||b>1)break}
  for(;k<arc.length;k++)arc[k].visible=false;
  if(SV.on){SV.p+=SV.dir*.9*(1/60);if(SV.p>=1){SV.p=1;SV.dir=-1}if(SV.p<=.15){SV.p=.15;SV.dir=1}}
- $('pwb').style.width=Math.round(SV.p*100)+'%';$('pwl').textContent=SV.on?'Solte para sacar':'Força: segure para carregar';
+ $('pwb').style.width=Math.round(SV.p*100)+'%';$('pwl').textContent=SV.on?'Solte para sacar':MOB?'Força: segure SACAR':'Força: segure para carregar';
 }
 const trail=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.019*(1-i/16),8,6),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.42*(1-i/14),depthWrite:false}));scene.add(m);trail.push(m)}
 
@@ -628,7 +676,7 @@ const SHOTS=[
 let shotK=1,shotTO=0;
 function pickShotFlash(k){document.querySelectorAll('#shots button').forEach(b=>b.classList.toggle('flash',+b.dataset.k===k));setTimeout(()=>document.querySelectorAll('#shots button.flash').forEach(b=>b.classList.remove('flash')),400)}
 function pickShot(k){shotK=k;document.querySelectorAll('#shots button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k))}
-document.querySelectorAll('#shots button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();pickShot(+b.dataset.k)}));
+document.querySelectorAll('#shots button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();const k=+b.dataset.k;pickShot(k);if(MOB)swing(k)}));
 function shotToast(k){const el=$('shotT'),sh=SHOTS[k];el.textContent=sh.n;el.style.color=sh.c;el.classList.add('on');clearTimeout(shotTO);shotTO=setTimeout(()=>el.classList.remove('on'),550)}
 function aiShot(){
  const P=AIP[diff],hi=B.p.y>TH+.4,r=Math.random();
@@ -666,6 +714,7 @@ function doHit(s,pd,ai,tm,kk){
  if(sh.snd!=='hit')sfx(sh.snd);
  if(k!==1)shotToast(k);
  lastShot=k;
+ if(MOB&&!ai)pickShot(1); // no celular o efeito vale para uma batida
 }
 let lastShot=1;
 // começa a animação do golpe um pouco antes da bola chegar, para a batida coincidir
@@ -709,7 +758,7 @@ function nextServe(){
  if(overFor(S.sc)){gameOver();return}
  crowd(c=>c.onServe(S.sc.slice()));
  S.server=serverFor(S.sc);S.state='serve';B.live=false;S.timer=1.1;renderSB();
- if(local(S.server)&&!(S.mode==='ai'&&S.server===-S.mySide)){msg('Seu saque','Mire, escolha o efeito e segure para dar força',0);$('bServe').hidden=false;$('sv').hidden=false;SV.on=false;SV.p=.3;target.f=.55}
+ if(local(S.server)&&!(S.mode==='ai'&&S.server===-S.mySide)){msg('Seu saque',MOB?'Arraste para mirar e segure SACAR':'Mire, escolha o efeito e segure para dar força',MOB?2.6:0);$('bServe').hidden=false;$('sv').hidden=false;SV.on=false;SV.p=.3;target.f=.55}
  else{msg('',S.mode==='online'?'Saque do adversário':'',0);$('bServe').hidden=true;$('sv').hidden=true}
 }
 function gameOver(){
@@ -773,14 +822,22 @@ function predict(s){
 // ---------- entrada ----------
 const keys={};
 function setTargetFromPointer(e){const r=cv.getBoundingClientRect();const nx=((e.clientX-r.left)/r.width)*2-1,ny=(e.clientY-r.top)/r.height;target.x=Math.max(-1,Math.min(1,nx));target.f=Math.max(0,Math.min(1,(1-ny-.08)/.55))}
-cv.addEventListener('pointermove',setTargetFromPointer);
+// celular: arrasto relativo (o dedo não precisa ficar em cima da raquete)
+let dragId=null,dragX=0,dragY=0,dragSum=0,padDone=false;
+function dragMove(e){if(e.pointerId!==dragId)return;const r=cv.getBoundingClientRect(),u=Math.min(r.width,r.height);const dx=e.clientX-dragX,dy=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;
+ target.x=Math.max(-1,Math.min(1,target.x+dx/u*3.6));target.f=Math.max(0,Math.min(1,target.f-dy/u*2.2));dragSum+=Math.abs(dx)+Math.abs(dy);if(dragSum>160)padDone=true}
+function dragEnd(e){if(e.pointerId===dragId)dragId=null}
+if(MOB){cv.addEventListener('pointerup',dragEnd);cv.addEventListener('pointercancel',dragEnd)}
+cv.addEventListener('pointermove',e=>MOB?dragMove(e):setTargetFromPointer(e));
 let downAt=0,downX=0,downY=0;
-cv.addEventListener('pointerdown',e=>{audio();swing();setTargetFromPointer(e);downAt=performance.now();downX=e.clientX;downY=e.clientY;startCharge()});
-addEventListener('pointerup',()=>{if(SV.on)tryServe()});
+cv.addEventListener('pointerdown',e=>{audio();if(MOB){e.preventDefault();if(dragId===null){dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY}else swing();return}swing();setTargetFromPointer(e);downAt=performance.now();downX=e.clientX;downY=e.clientY;startCharge()});
+let svId=null; // no celular só o dedo que está no botão Sacar solta o saque
+addEventListener('pointerup',e=>{if(SV.on&&(!MOB||e.pointerId===svId))tryServe()});
+addEventListener('pointercancel',e=>{if(e.pointerId===svId)SV.on=false});
 addEventListener('keydown',e=>{if(S.state==='idle'||!$('lobby').hidden)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=1;if((e.code==='Space'||e.code==='Enter')&&!e.repeat){const c=comboShot(e);if(c!=null&&S.state==='rally')pickShotFlash(c);swing(c);startCharge()}const n='1234567'.indexOf(e.key);if(n>=0){if(myServe())pickSpin(n);else pickShot(n)}});
 addEventListener('keyup',e=>{keys[e.code]=0;if((e.code==='Space'||e.code==='Enter')&&SV.on)tryServe()});
-$('bServe').addEventListener('pointerdown',e=>{e.preventDefault();audio();startCharge()});
-$('bHit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();swing()});
+$('bServe').addEventListener('pointerdown',e=>{e.preventDefault();audio();svId=e.pointerId;startCharge()});
+$('bHit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();if(MOB)pickShot(1);swing(MOB?1:null)});
 const myServe=()=>S.state==='serve'&&local(S.server)&&!(S.mode==='ai'&&S.server===-S.mySide);
 function startCharge(){if(!myServe()||SV.on)return;SV.on=true;SV.p=.15;SV.dir=1}
 function tryServe(){if(myServe()&&S.timer<=0)serve(S.server,true);else SV.on=false}
@@ -931,12 +988,17 @@ function frame(now){
   const land=TOUCH&&a>1.6;if(CAMM===0){if(port){tx=me.x*.3+s*.38;ty=3.35;tz=4.7}else if(mid){tx=me.x*.4+s*.3;ty=3.0;tz=4.9}else if(land){tx=me.x*.4+s*.45;ty=2.55;tz=4.3}else{tx=me.x*.4+s*.5;ty=2.75;tz=4.95}lx=me.x*.12+s*(port?.08:.1);ly=port?.42:.6;lz=port?-.4:-.25}
   else if(CAMM===1){if(port){tx=me.x*.4+s*.45;ty=2.55;tz=3.85}else{tx=me.x*.5+s*.25;ty=mid?2.2:2.05;tz=mid?3.7:3.4}lx=me.x*.15;ly=.72;lz=-.4}
   else{tx=me.x*.75;ty=port?1.55:1.5;tz=HL+(port?.75:.85);lx=me.x*.35;ly=port?.85:.9;lz=-.7}
+  // celular em pé: distância calculada para a mesa encher a largura; câmera alta para o seu jogador não tapar a mesa
+  if(port&&CAMM<2){const F=CAMM?.93:.8,el=CAMM?.98:.92,d=HW/(F*Math.tan(cam.fov*Math.PI/360)*a);tx=me.x*.22;ty=TH+d*Math.sin(el);tz=HL+d*Math.cos(el);lx=me.x*.12;ly=TH;lz=a>.56?.7:.45}
+  // celular deitado: câmera mais perto e mais alta
+  if(MOB&&land&&CAMM<2){tx=me.x*.3+s*.2;ty=CAMM?2.75:3.0;tz=CAMM?2.75:3.1;lx=me.x*.1;ly=.6;lz=.12}
   tz*=s;lz*=s;const k=CAMM===0?.12:.15;cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;cam.lookAt(lx,ly,lz)}
  if(Math.abs(cam.fov-camFov())>.1){cam.fov=camFov();cam.updateProjectionMatrix()}
  {const imm=TOUCH&&$('lobby').hidden&&S.state!=='idle';if(document.body.classList.contains('imm')!==imm){document.body.classList.toggle('imm',imm);setTimeout(resize,50)}}
  {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle')}
+ if(MOB){const pe=$('pad'),off=!S.mode||S.spect||S.state==='over'||S.state==='wait';if(pe.hidden!==off)pe.hidden=off;pe.classList.toggle('off',padDone)}
  drawAim(now);
- {const hb=$('bHit'),on=S.state==='rally'&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
+ {const hb=$('bHit'),on=(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
  // apresentação ("aura") enquanto espera: no menu e esperando o amigo
  if((S.state==='idle'||S.state==='wait')&&now-(window.__introT||0)>7000){window.__introT=now;for(const sd of[1,-1]){const pl=players[ix(sd)];if(pl&&pl.ctrl&&!(pl.ctrl.busy&&pl.ctrl.busy()))charEvent(sd,'intro')}}
  try{ARN&&ARN.update(dt,now,{bx:B.p.x})}catch(e){}

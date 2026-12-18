@@ -172,7 +172,7 @@
     build(g) {
       const seats = [];
       plane(g, 80, 80, mat('pro-out', { color: '#0b1430', roughness: .9 }), 0, 0, 0, -Math.PI / 2);
-      plane(g, 7.2, 11.4, mat('pro-court', { color: '#b3132f', roughness: .75 }), 0, .002, 0, -Math.PI / 2).receiveShadow = true;
+      plane(g, 7.2, 11.4, mat('pro-court', { color: '#17202e', roughness: .85 }), 0, .002, 0, -Math.PI / 2).receiveShadow = true;
       // linhas brancas da quadra
       const wl = mat('white-line', { color: '#f2f2f2' });
       boxAt(g, 7.2, .004, .05, wl, 0, .004, 5.7); boxAt(g, 7.2, .004, .05, wl, 0, .004, -5.7);
@@ -372,7 +372,7 @@
     const im = new THREE.InstancedMesh(geo, m, pts.length); const o = new THREE.Object3D();
     pts.forEach(([x, z], k) => { o.position.set(x, y + Math.abs(x) * .15, z); o.updateMatrix(); im.setMatrixAt(k, o.matrix); }); g.add(im);
     // fachos de luz (cones transparentes)
-    const cm = new THREE.MeshBasicMaterial({ color: lin('#9fb8ff'), transparent: true, opacity: .045, depthWrite: false, side: THREE.DoubleSide });
+    const cm = new THREE.MeshBasicMaterial({ color: lin('#9fb8ff'), transparent: true, opacity: .018, depthWrite: false, side: THREE.DoubleSide });
     for (const [x, z] of [[-2.25, -2.75], [2.25, 2.75], [2.25, -2.75], [-2.25, 2.75]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, y, 24, 1, true), cm); c.position.set(x * .6, y / 2, z * .6); g.add(c); }
   }
   function bottles(g, x0, x1, ys, z) {
