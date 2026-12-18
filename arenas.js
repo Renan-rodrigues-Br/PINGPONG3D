@@ -465,7 +465,18 @@
       : new THREE.MeshStandardMaterial({ map: Tex.make(256, 32, (c) => { c.strokeStyle = sk.net; c.lineWidth = 1; for (let x = 0; x < 256; x += 5) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 32); c.stroke(); } for (let y = 0; y < 32; y += 5) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); } }), transparent: true, side: THREE.DoubleSide, depthWrite: false });
     plane(g, 1.83, NET, netM, 0, TH + NET / 2, 0);
     boxAt(g, 1.83, .016, .008, new THREE.MeshStandardMaterial({ color: lin(sk.lineGlow ? sk.line : '#f5f5f5'), emissive: lin(sk.lineGlow ? sk.line : '#000'), emissiveIntensity: sk.lineGlow ? 1.5 : 0 }), 0, TH + NET, 0);
-    for (const x of [-1, 1]) boxAt(g, .025, NET + .03, .04, legM, x * .915, TH + NET / 2, 0);
+    // postes da rede presos na lateral da mesa: braço até a borda e grampo que abraça o tampo (a rede não fica "voando")
+    const postM = new THREE.MeshStandardMaterial({ color: lin(sk.net === 'metal' ? '#6d7276' : '#1a1d23'), roughness: .45, metalness: .5 });
+    for (const x of [-1, 1]) {
+      boxAt(g, .022, NET + .02, .022, postM, x * .915, TH + (NET + .02) / 2, 0).castShadow = true;           // poste
+      boxAt(g, .915 - HW + .02, .03, .04, postM, x * (HW + (.915 - HW) / 2), TH + .015, 0).castShadow = true; // braço até a mesa
+      boxAt(g, .03, .07, .05, postM, x * (HW + .012), TH - .02, 0);                                          // grampo na lateral
+      boxAt(g, .09, .012, .05, postM, x * (HW - .03), TH - .036, 0);                                         // garra por baixo do tampo
+      boxAt(g, .035, .025, .045, postM, x * .915, TH + NET + .01, 0);                                         // tampa do poste
+    }
+    // sombra de contato da rede no tampo
+    { const cs = new THREE.Mesh(new THREE.PlaneGeometry(1.53, .05), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false }));
+      cs.rotation.x = -Math.PI / 2; cs.position.set(0, TH + .0012, 0); g.add(cs); }
     g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow || false; } });
     return g;
   }

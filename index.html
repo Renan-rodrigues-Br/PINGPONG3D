@@ -166,7 +166,7 @@ body.mob .pad.off{opacity:0}
     <svg id="gTrail" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4" aria-hidden="true"><polyline id="gLine" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" points="" style="transition:opacity .35s"/></svg>
     <div class="pad" id="pad" hidden><b>↔</b>Arraste aqui<br>para mover</div>
     <button class="serve" id="bServe" hidden>Sacar</button>
-    <div class="shotT" id="shotT"></div><div class="tmT" id="tmT"></div><button class="serve hit" id="bHit" hidden>Bater</button>
+    <div class="shotT" id="shotT"></div><div class="tmT" id="tmT"></div><div class="keyhud" id="keyHud" hidden></div><button class="serve hit" id="bHit" hidden>Bater</button>
     <div class="shots" id="shots" hidden>
       <button data-k="0" style="--c:#9ad7ff" title="Curta: fraquinha, cai perto da rede (tecla 1)"><b>🪶</b>Curta</button>
       <button data-k="1" class="on" style="--c:#3ee07a" title="Normal (tecla 2)"><b>●</b>Normal</button>
@@ -253,13 +253,34 @@ body.mob .pad.off{opacity:0}
 .how h3{font-size:18px;margin-bottom:6px;color:var(--ok)}
 .how p{margin:0;color:var(--mut)}
 </style>
-<section class="how">
-  <div class="mobonly"><h3>No celular</h3><p>Arraste o polegar esquerdo para mover. Com o direito, toque no golpe na hora em que a bola chega: cada botão já bate com aquele efeito, e BATER faz o golpe normal. No saque, arraste para mirar, escolha o efeito e segure SACAR.</p></div>
-  <div class="pconly"><h3>Mover a raquete</h3><p>Mova o mouse ou arraste o dedo. Para os lados mira, para cima chega mais perto da mesa. Para bater, aperte Espaço, clique, toque na tela ou no botão Bater no momento em que a bola chega na raquete: PERFEITO dá mais precisão e efeito, ADIANTADO arrisca errar e ATRASADO sai fraco (se não apertar, a raquete devolve atrasada). Mexer a raquete na hora da batida dá mais força e direção. Escolha o golpe nos botões ou nas teclas 1 a 7: Curta, Normal, Forte, Top, Corte, Lado e Precisão. Ou combine na hora: Q + Espaço topspin, E + Espaço efeito lateral, C + Espaço corte, Shift + Espaço smash, Ctrl + Espaço precisão (dá para trocar as teclas no menu).</p></div>
-  <div class="pconly"><h3>Sacar</h3><p>Clique na mesa, aperte Espaço ou toque em Sacar. Mire com o mouse ou o dedo (a mira verde mostra onde a bola vai quicar), escolha o efeito e segure para carregar a força; solte para sacar. O saque troca a cada 2 pontos.</p></div>
-  <div><h3>Jogar online</h3><p>Compartilhe esta página com seu amigo pelo menu de compartilhar do Claude. Os dois escolhem o mesmo código de mesa. Quem entrar primeiro fica do lado de cá.</p></div>
-  <div><h3>Regras</h3><p>A bola precisa quicar uma vez do lado de quem recebe. Quem fizer 11 pontos com 2 de vantagem vence.</p></div>
+<section class="ctl">
+  <h2>Controles</h2>
+  <div class="cg">
+  <div class="c pconly"><b>Bater com gesto</b><div>Segure o botão do mouse e deslize na hora da batida (modo Gesto, o padrão): <span class="g">↑ topspin</span> · <span class="g">↓ corte</span> · <span class="g">curva = lado</span> · <span class="g">rápido ↑ = smash</span> · <span class="g">toque = normal</span>. O atleta vai sozinho até a bola.</div></div>
+  <div class="c pconly"><b>Bater no teclado</b><div><kbd>Espaço</kbd> na hora em que a bola chega. Com efeito: <kbd>Q</kbd>+<kbd>Espaço</kbd> top, <kbd>C</kbd>+<kbd>Espaço</kbd> corte, <kbd>E</kbd>+<kbd>Espaço</kbd> lado, <kbd>Shift</kbd>+<kbd>Espaço</kbd> smash, <kbd>Ctrl</kbd>+<kbd>Espaço</kbd> precisão.</div></div>
+  <div class="c pconly"><b>Escolher golpe</b><div><kbd>1</kbd> curta <kbd>2</kbd> normal <kbd>3</kbd> forte <kbd>4</kbd> top <kbd>5</kbd> corte <kbd>6</kbd> lado <kbd>7</kbd> precisão. Fica valendo para o <kbd>Espaço</kbd>.</div></div>
+  <div class="c pconly"><b>Mover</b><div>No modo Clássico: mouse, ou <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> para os lados e <kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>S</kbd> para perto ou longe da mesa.</div></div>
+  <div class="c pconly"><b>Sacar</b><div>Mire com o mouse (a mira verde mostra o quique), escolha o efeito com <kbd>1</kbd> a <kbd>5</kbd>, segure <kbd>Espaço</kbd> para carregar a força e solte. O saque quica primeiro do seu lado.</div></div>
+  <div class="c"><b>Timing</b><div><span style="color:#ffd23b">PERFEITO</span> mais precisão e efeito · <span style="color:#3ee07a">BOM</span> normal · <span style="color:#ff9a3b">ADIANTADO</span> arrisca errar · <span style="color:#7fb4ff">ATRASADO</span> sai fraco.</div></div>
+  <div class="c pconly"><b>Tela</b><div><kbd>🎥</kbd> troca a câmera (normal, perto, primeira pessoa) · <kbd>H</kbd> mostra ou esconde as teclas na tela · <kbd>Menu</kbd> volta ao início.</div></div>
+  <div class="c mobonly"><b>No celular</b><div>Deslize o dedo na hora da batida: ↑ top, ↓ corte, curva = lado, rápido = smash, toque = normal. No saque, arraste para mirar, escolha o efeito e segure SACAR.</div></div>
+  <div class="c"><b>Online e assistir</b><div>Os dois digitam o mesmo código e entram na mesa. Quem quiser só assistir usa o mesmo código e toca em 👀 Só assistir.</div></div>
+  <div class="c"><b>Regras</b><div>A bola quica uma vez do lado de quem recebe. Vence quem fizer 11 pontos com 2 de vantagem. O saque troca a cada 2 pontos (no 10–10, a cada ponto).</div></div>
+  </div>
 </section>
+<style>
+.ctl{max-width:1180px;margin:22px auto 40px;padding:0 16px}
+.ctl h2{color:#ffd23b;margin:0 0 10px;font-size:24px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ctl .c{background:#141b28;border:1px solid #233048;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.75;color:#b9c4d6}
+.ctl .c b{color:#fff;font-size:15px;line-height:1.3}
+kbd{display:inline-block;min-width:22px;padding:0 7px;margin:0 2px;border-radius:7px;background:#eef2f7;color:#111827;font:700 12px/22px system-ui,sans-serif;text-align:center;box-shadow:0 2px 0 #7d8aa0;vertical-align:1px}
+.ctl .g{white-space:nowrap;color:#e6edf7}
+/* teclas na tela durante a partida (PC) */
+.keyhud{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:4px 10px;max-width:58%;background:rgba(10,14,22,.62);padding:6px 10px;border-radius:12px;color:#dfe7f2;font:600 12px/24px system-ui,sans-serif;pointer-events:none;z-index:5}
+.keyhud kbd{font-size:11px;line-height:20px;min-width:18px;padding:0 5px}
+@media (max-width:820px){.keyhud{display:none}}
+</style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -428,7 +449,11 @@ $('bPeek').addEventListener('click',()=>{$('lobby').hidden=true;$('bPeekBack').h
 $('bPeekBack').addEventListener('click',()=>{$('lobby').hidden=false;$('bPeekBack').hidden=true});
 
 // bola e anel de quique
-const ball=new THREE.Mesh(new THREE.SphereGeometry(.024,20,14),M('#ff7a12',{emissive:'#ff5a00',emissiveIntensity:.55,roughness:.35}));ball.castShadow=true;scene.add(ball);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.024,24,16),M('#ff8a1e',{emissive:'#ff6a10',emissiveIntensity:.14,roughness:.55}));ball.castShadow=true;scene.add(ball);
+// sombra suave da bola na mesa/chão: dá noção de altura e de onde ela vai quicar
+const bShadow=new THREE.Mesh(new THREE.CircleGeometry(.03,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));bShadow.rotation.x=-Math.PI/2;scene.add(bShadow);
+function ballShadow(){const p=ball.position,over=Math.abs(p.x)<=HW&&Math.abs(p.z)<=HL&&p.y>TH-.01,gy=over?TH+.0015:.002,h=Math.max(0,p.y-gy);
+ bShadow.visible=ball.visible&&h<3;bShadow.position.set(p.x+h*.08,gy,p.z+h*.12);bShadow.scale.setScalar(1+h*1.6);bShadow.material.opacity=Math.max(.05,.42-h*.32)}
 if(MOB)ball.scale.setScalar(1.15); // só o desenho; a física usa RB
 // bola laranja; na mesa de madeira (tom parecido) fica branca
 function ballColor(){const w=ARN&&ARN.table&&ARN.table()==='wood';ball.material.color.set(w?'#ffffff':'#ff7a12').convertSRGBToLinear();ball.material.emissive.set(w?'#ffffff':'#ff5a00').convertSRGBToLinear();ball.material.emissiveIntensity=w?.3:.55}
@@ -948,6 +973,14 @@ function pickSpin(k){SV.k=k;document.querySelectorAll('#spins button').forEach(b
 document.querySelectorAll('#spins button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();pickSpin(+b.dataset.k)}));
 $('bFull').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const r=$('stage').requestFullscreen&&$('stage').requestFullscreen();r&&r.catch(()=>{})}}catch(e){}});
 $('bMenu').addEventListener('click',toLobby);
+// teclas na tela (PC): mostra o que apertar no saque e no rali; H liga/desliga
+let KHUD=true;try{KHUD=localStorage.getItem('pp-khud')!=='0'}catch(e){}
+addEventListener('keydown',e=>{if(e.code==='KeyH'&&S.mode&&!keyWait){KHUD=!KHUD;try{localStorage.setItem('pp-khud',KHUD?'1':'0')}catch(_){}}});
+let khudK='';function keyHud(){const el=$('keyHud');const on=KHUD&&!MOB&&!!S.mode&&!S.spect&&(S.state==='serve'||S.state==='rally'||S.state==='point');
+ if(el.hidden===on)el.hidden=!on;if(!on)return;const kn=c=>'<kbd>'+kname(c)+'</kbd>';
+ const k=myServe()?'srv':CTRL==='gesto'?'g':'c';if(k===khudK)return;khudK=k;el.style.bottom=k==='c'?'74px':'12px';
+ el.innerHTML=k==='srv'?'<span><kbd>1</kbd>–<kbd>5</kbd> efeito</span><span>segure <kbd>Espaço</kbd> força</span><span>mouse mira</span><span><kbd>H</kbd> esconder</span>'
+ :'<span><kbd>Espaço</kbd> bater</span><span>'+kn(KEYMAP.top)+' top</span><span>'+kn(KEYMAP.back)+' corte</span><span>'+kn(KEYMAP.side)+' lado</span><span>'+kn(KEYMAP.smash)+' smash</span><span>'+kn(KEYMAP.prec)+' precisão</span>'+(k==='g'?'<span>ou deslize o mouse</span>':'<span><kbd>1</kbd>–<kbd>7</kbd> golpe</span>')+'<span><kbd>H</kbd> esconder</span>'}
 const KLAB={top:'Topspin',side:'Efeito lateral',back:'Backspin (corte)',smash:'Smash',prec:'Golpe de precisão'};
 const kname=c=>c==='Control'?'Ctrl':c==='Shift'?'Shift':c==='Alt'?'Alt':c.replace(/^Key/,'').replace(/^Digit/,'');
 let keyWait=null;
@@ -1109,7 +1142,7 @@ function frame(now){
   if(isAI(S.server)&&S.timer<=0)serve(S.server)}
  if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)msg('','',0)}
  // visual
- ball.position.copy(B.p);ball.visible=S.mode!==null||S.state==='idle';
+ ball.position.copy(B.p);ball.visible=S.mode!==null||S.state==='idle';ballShadow();
  for(let i=trail.length-1;i>0;i--)trail[i].position.copy(trail[i-1].position);trail[0].position.copy(B.p);for(const t of trail){t.visible=S.state==='rally';t.material.color.set(S.state==='rally'?SHOTS[lastShot].c:'#ffffff')}
  {let tg=0;if(S.state==='rally'&&!S.spect){const dir=B.v.z>0?1:-1;if(B.b[ix(dir)]===0)tg=dir}if(tg){const pr=predict(tg);if(pr.land){ring.visible=true;ring.position.set(pr.land.x,TH+.004,pr.land.z);ring.scale.setScalar(1+Math.sin(now*.02)*.12)}else ring.visible=false}else ring.visible=false}
  for(let i=0;i<2;i++){const s=i===0?1:-1,pd=PADS[i],pm=paddles[i];pm.position.set(pd.x,pd.y,pd.z);pm.visible=!(players[i]&&players[i].ctrl&&players[i].ctrl.paddleInHand);pm.rotation.set(-.25*s+pd.sw*.9*-s,s>0?0:Math.PI,(pd.x>0?-1:1)*.15*s);pm.updateMatrixWorld();pd.grip=pm.localToWorld((pd.grip||new THREE.Vector3()).set(0,-.15,0));
@@ -1136,7 +1169,7 @@ function frame(now){
  {const imm=TOUCH&&$('lobby').hidden&&S.state!=='idle';if(document.body.classList.contains('imm')!==imm){document.body.classList.toggle('imm',imm);setTimeout(resize,50)}}
  {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle'&&!S.spect)}
  if(MOB){const pe=$('pad'),off=CTRL==='gesto'||!S.mode||S.spect||S.state==='over'||S.state==='wait';if(pe.hidden!==off)pe.hidden=off;pe.classList.toggle('off',padDone)}
- drawAim(now);
+ drawAim(now);keyHud();
  {const hb=$('bHit'),on=CTRL!=='gesto'&&(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
  // apresentação ("aura") enquanto espera: no menu e esperando o amigo
  if((S.state==='idle'||S.state==='wait')&&now-(window.__introT||0)>7000){window.__introT=now;for(const sd of[1,-1]){const pl=players[ix(sd)];if(pl&&pl.ctrl&&!(pl.ctrl.busy&&pl.ctrl.busy()))charEvent(sd,'intro')}}
