@@ -579,7 +579,7 @@ const target={x:0,f:.35};
 const CAMN=['Câmera normal','Câmera perto','Primeira pessoa (POV)'];
 const CH={ok:false,sys:null};
 function charEvent(side,name,info){const pl=players[ix(side)];if(pl&&pl.ctrl){try{pl.ctrl.event(name,info)}catch(e){}}}
-const AIP=[{sp:1.7,err:.16,aim:.45,t:1.0},{sp:2.5,err:.08,aim:.62,t:.86},{sp:3.5,err:.035,aim:.7,t:.74},{sp:4.2,err:.025,aim:.72,t:.7}];
+const AIP=[{sp:1.7,err:.16,aim:.45,t:1.0},{sp:2.5,err:.08,aim:.62,t:.86},{sp:3.5,err:.035,aim:.7,t:.74},{sp:5.5,err:.04,aim:.7,t:.66}];
 const isAI=s=>S.mode==='ai'&&(s===-S.mySide||!!S.demo);
 
 function setPlayers(){
@@ -612,7 +612,7 @@ function msg(big,small,secs){$('msg').innerHTML='';if(big){const b=document.crea
 
 // ---------- som ----------
 let AC=null;
-function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadBall()}catch(e){}}
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadBall();loadVin()}catch(e){}}
 const SF={smash:[1300,160,.14,'square',.3],soft:[620,380,.05,'sine',.08],hit:[950,420,.06,'square',.12],bounce:[700,450,.045,'triangle',.12],net:[180,120,.1,'sawtooth',.06],floor:[320,200,.05,'triangle',.06],point:[660,990,.25,'triangle',.07],win:[523,1047,.6,'triangle',.08]};
 // sons reais da bolinha (gravação enviada pelo Renan); o som sintético fica de reserva
 const BSND={hit:['hit','hit2'],soft:['soft'],smash:['smash'],bounce:['bounce','bounce2'],floor:['bounce']},BBUF={};let bLoad=false;
@@ -725,7 +725,12 @@ function shotToast(k){const el=$('shotT'),sh=SHOTS[k];el.textContent=sh.n;el.sty
 let demoN=0;
 function aiShot(){
  const P=AIP[diff],hi=B.p.y>TH+.4,r=Math.random();
- if(S.demo){if(hi&&r<.7)return 2;if(B.w.t<-.4&&r<.6)return 3;const seq=[3,4,1,5,0,3,6,4,5,1];return seq[(demoN++)%seq.length]}
+ if(S.demo){ // padrão de jogo profissional: saque curto -> jogo curto -> ataque com top -> troca de top/bloqueio/lateral -> smash na bola alta
+  const rh=S.rh||0,low=B.p.y<TH+.32;
+  if(hi&&r<.8)return 2;
+  if(rh<=2&&low)return B.w.t<-.3?(r<.45?0:r<.75?4:3):(r<.5?3:4);
+  if(B.w.t<-.4)return r<.75?3:6;
+  return r<.42?3:r<.6?5:r<.75?6:r<.87?1:r<.95?4:0}
  if(hi&&r<.25+diff*.2)return 2;
  if(B.w.t<-.4&&r<.5)return 3;           // responde corte com top
  const q=Math.random();return q<.38?1:q<.6?3:q<.8?4:q<.9+diff*.03?0:2;
@@ -735,7 +740,7 @@ function doHit(s,pd,ai,tm,kk,g){
  if(ai&&S.demo){const r=Math.random();tm=r<.5?'P':r<.88?'G':r<.94?'E':'L'}
  let tx,d=sh.d,t=sh.t,w=sh.w,off=0,pw=0,h=sh.h;
  const inc=B.w.t,hi=B.p.y-(TH+.25);  // efeito que chegou e altura da bola acima da mesa
- if(ai){const P=AIP[diff];tx=(Math.random()*2-1)*P.aim;d+=(Math.random()-.5)*.25;h*=.86/P.t}
+ if(ai){const P=AIP[diff];tx=(Math.random()*2-1)*P.aim;if(S.demo){tx=(Math.random()<.5?-1:1)*(.35+Math.random()*.35);if(k===3||k===2)d=Math.max(d,1.05)}d+=(Math.random()-.5)*.25;h*=.86/P.t}
  else{
   off=Math.min(1,Math.abs(B.p.x-pd.x)/.3);const fwd=-s*pd.vz;pw=Math.min(1,Math.hypot(pd.vx,pd.vz)/4);
   tx=Math.max(-.66,Math.min(.66,B.p.x*.25+pd.vx*.22+(B.p.x-pd.x)*1.3));
@@ -775,17 +780,28 @@ function anticipate(s,pd,i){
 }
 function point(w,why){
  if(S.state!=='rally')return;
- S.sc[ix(w)]++;S.state='point';S.timer=1.7;charEvent(w,'celebrate');arenaEvt('point',{w});crowd(c=>c.onScore(S.sc.slice(),w,S.mySide,S.rh||0));
+ S.sc[ix(w)]++;brScore();S.state='point';S.timer=S.demo?1.1:1.7;charEvent(w,'celebrate');arenaEvt('point',{w});crowd(c=>c.onScore(S.sc.slice(),w,S.mySide,S.rh||0));
  sfx('point');
  const who=S.names[ix(w)]||'Jogador';
  msg(`Ponto de ${who}`,why,1.7);
  if(S.mode==='online'&&!S.spect)publishPt();
  renderSB();
 }
+// vinheta do Brasil: quando o Brasil vence a partida ou vira o placar (estava perdendo e passa à frente)
+const VIN={buf:null,load:false,behind:false};
+function loadVin(){if(VIN.load||!AC)return;VIN.load=true;fetch('assets/audio/brasil_vinheta.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(d=>{VIN.buf=d}).catch(()=>{})}
+function playVin(){if(!AC||!VIN.buf)return;const fv=CA?CA.fx():1;if(!fv)return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=VIN.buf;g.gain.value=Math.min(1,fv*1.1);src.connect(g).connect(AC.destination);src.start(AC.currentTime+.25)}
+function brScore(){
+ const i=S.flags.indexOf('BR');if(i<0||S.flags[0]===S.flags[1])return;const o=1-i,b=S.sc[i],x=S.sc[o];
+ if(b+x<=1)VIN.behind=false;
+ if(overFor(S.sc))return;                       // fim de jogo: a vinheta toca no gameOver
+ if(b<x)VIN.behind=true;
+ else if(b>x&&VIN.behind){VIN.behind=false;playVin();setTimeout(()=>{if(S.state==='point'||S.state==='serve')msg('VIROU! 🇧🇷','',1.5)},1000)}
+}
 function applyScore(sc,why){
- const before=S.sc.slice();S.sc=[sc[0]|0,sc[1]|0];
+ const before=S.sc.slice();S.sc=[sc[0]|0,sc[1]|0];if(S.sc.join()!==before.join())brScore();
  const w=S.sc[0]>before[0]?1:S.sc[1]>before[1]?-1:0;
- S.state='point';S.timer=1.7;B.live=B.live&&true;
+ S.state='point';S.timer=S.demo?1.1:1.7;B.live=B.live&&true;
  if(w){charEvent(w,'celebrate');arenaEvt('point',{w});crowd(c=>c.onScore(S.sc.slice(),w,S.mySide,S.rh||0));sfx('point');msg(`Ponto de ${S.names[ix(w)]||'Jogador'}`,why||'',1.7)}
  renderSB();
 }
@@ -819,7 +835,7 @@ function nextServe(){
 function gameOver(){
  if(S.demo)setTimeout(()=>{if(S.demo&&S.state==='over'){S.sc=[0,0];$('endOv').hidden=true;S.state='point';S.timer=.8;renderSB()}},6000);
  S.state='over';$('bServe').hidden=true;$('sv').hidden=true;msg('','',0);
- const w=S.sc[0]>S.sc[1]?1:-1;const iWon=w===S.mySide;sfx('win');charEvent(w,'victory');arenaEvt('victory',{w});crowd(c=>c.onEnd(S.spect||iWon));charEvent(-w,'defeat');
+ const w=S.sc[0]>S.sc[1]?1:-1;const iWon=w===S.mySide;sfx('win');if(S.flags[ix(w)]==='BR')playVin();charEvent(w,'victory');arenaEvt('victory',{w});crowd(c=>c.onEnd(S.spect||iWon));charEvent(-w,'defeat');
  $('endT').textContent=S.spect?`${S.names[ix(w)]||'Jogador'} venceu!`:(iWon?'Você venceu!':`${S.names[ix(w)]||'Adversário'} venceu`);
  $('endP').textContent=`Placar final: ${S.sc[ix(S.mySide)]} a ${S.sc[ix(-S.mySide)]}`;
  $('bRe').hidden=S.spect;$('endOv').hidden=false;
@@ -861,7 +877,7 @@ let tmTO=0;function tmToast(g){const el=$('tmT');el.textContent=TMN[g][0];el.sty
 function checkHit(s,pz,ai){
  if(S.state!=='rally'||B.last===s||B.v.z*s<=0||B.b[ix(s)]<1)return;
  const pd=PADS[ix(s)],pl=pd.z*s;
- if(ai){if(pz*s<pl&&B.p.z*s>=pl&&Math.abs(B.p.x-pd.x)<.26&&B.p.y>.55&&B.p.y<1.9)doHit(s,pd,true);return}
+ if(ai){if(pz*s<pl&&B.p.z*s>=pl&&Math.abs(B.p.x-pd.x)<(S.demo?.32:.26)&&B.p.y>.55&&B.p.y<1.9)doHit(s,pd,true);return}
  // jogador: bate quando ele aperta (Espaço, clique, toque ou botão Bater) dentro da janela; se não apertar, a raquete devolve atrasada
  const tau=(pd.z-B.p.z)/B.v.z,reach=Math.abs(B.p.x-pd.x)<.3&&B.p.y>.55&&B.p.y<1.9,now=performance.now()/1000;
  if(SW.at>0&&now-SW.at<=.15&&reach&&tau<=TMW.early&&tau>=-TMW.late){SW.at=-1;doHit(s,pd,false,gradeT(tau),SW.k,SW.g);return}
@@ -1041,6 +1057,17 @@ function toLobby(){crowd(c=>c.stopAll());window.__caM=0;if(S.demo){S.demo=false;
 
 // ---------- laço ----------
 let last=performance.now(),acc=0;const STEP=1/240;
+// bola curta/lenta: se ela vai quicar duas vezes antes de chegar na linha de fundo, o jogador entra na mesa
+// e pega no alto do quique (como profissional). Devolve null quando dá para bater do lugar normal.
+function intercept(s){
+ if(S.state!=='rally'||B.v.z*s<=0)return null;
+ const p=B.p.clone(),v=B.v.clone(),w={t:B.w.t,s:B.w.s},dt=1/120;let mine=B.b[ix(s)],best=null;
+ for(let i=0;i<300;i++){phys(p,v,w,dt);
+  if(v.y<0&&p.y-RB<=TH&&Math.abs(p.x)<=HW&&Math.abs(p.z)<=HL){p.y=TH+RB;v.y=-v.y*.88;v.x*=.98;v.z*=.98;kick(v,w);if(p.z*s>0){mine++;if(mine>=2)return best}}
+  if(mine>=1){if(p.z*s>=HL+.05)return null;if(!best||p.y>best.y)best={x:p.x,y:p.y,z:p.z}}
+  if(p.y<0)break}
+ return null;
+}
 function updatePads(dt){
  for(let i=0;i<2;i++){
   const s=i===0?1:-1,pd=PADS[i];const ox=pd.x,oz=pd.z;
@@ -1050,14 +1077,15 @@ function updatePads(dt){
    if(CTRL==='gesto'&&S.state!=='serve'){ // gesto: o atleta vai sozinho para a bola
     let want=0;if(S.state==='rally'&&B.v.z*s>0){const pr=predict(s);want=pr.x*s}
     target.x+=(Math.max(-1,Math.min(1,want))-target.x)*Math.min(1,dt*7);target.f+=(.5-target.f)*Math.min(1,dt*3)}
-   const tx=target.x*1.0*s,tz=s*(HL+.62-target.f*.57);
+   let tx=target.x*1.0*s,tz=s*(HL+.62-target.f*.57);
+   {const ic=intercept(s);if(ic){tz=s*Math.max(.3,Math.abs(ic.z)+.04);if(CTRL==='gesto')tx=ic.x}}
    if(S.state==='serve'&&S.server===s){pd.z+=(s*(HL+.3)-pd.z)*Math.min(1,dt*8)}
    else{pd.x+=(tx-pd.x)*Math.min(1,dt*22);pd.z+=(tz-pd.z)*Math.min(1,dt*22)}
   }else if(isAI(s)){
-   const P=AIP[diff];let gx=0,gz=s*(HL+.25);
-   if(S.state==='rally'&&B.v.z*s>0){const pr=predict(s);gx=pr.x+(Math.sin(performance.now()*.003)*P.err)}
+   const P=AIP[diff];let gx=0,gz=s*(HL+.25),zk=5;
+   if(S.state==='rally'&&B.v.z*s>0){const ic=intercept(s);if(ic){gx=ic.x;gz=s*Math.max(.3,Math.abs(ic.z)+.04);zk=9}else{const pr=predict(s);gx=pr.x+(Math.sin(performance.now()*.003)*P.err)}}
    else if(S.state==='serve'&&S.server===s)gx=Math.sin(performance.now()*.001)*.2;
-   const mv=P.sp*dt;pd.x+=Math.max(-mv,Math.min(mv,gx-pd.x));pd.z+=(gz-pd.z)*Math.min(1,dt*5);
+   const mv=P.sp*dt;pd.x+=Math.max(-mv,Math.min(mv,gx-pd.x));pd.z+=(gz-pd.z)*Math.min(1,dt*zk);
   }else if(pd.tx!==undefined){pd.x+=(pd.tx-pd.x)*Math.min(1,dt*14);pd.z+=(pd.tz-pd.z)*Math.min(1,dt*14)}
   // altura automática
   let gy=.95;
