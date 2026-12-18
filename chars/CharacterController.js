@@ -58,7 +58,7 @@
         update(pd, side, dt) {
           const tx = pd.x - side * 0.3, tz = pd.z + side * 0.5;
           if (lastX === null) { root.position.set(tx, 0, tz); lastX = tx; lastZ = tz; }
-          root.position.x += (tx - root.position.x) * Math.min(1, dt * 9);
+          root.position.x += (tx - root.position.x) * Math.min(1, dt * 15);
           root.position.z += (tz - root.position.z) * Math.min(1, dt * 9);
           root.rotation.y = side > 0 ? Math.PI : 0;
           const sp = Math.hypot(root.position.x - lastX, root.position.z - lastZ) / Math.max(dt, 1e-4);
