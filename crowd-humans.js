@@ -10,6 +10,8 @@
   let THREE, scene, MOB = false, ready = false, loading = false;
   const NAMES = ['remy', 'kate', 'brian', 'megan', 'josh', 'sophie', 'adam', 'elizabeth'];
   const HI = {}, LO = {}; // gltf por nome
+  // no artifact os modelos ficam em /_blob/; fora dele (GitHub, servidor local) em assets/
+  const BLOB = {remy:['52124b42451792bcdda8ba152ee3aa1d','0e3bf2c3915a3572f2e869d58503975b'],kate:['98537ee0cf1083b3f30b323a65a36195','405159a9e5f7e3653e8d013ac0f3ef34'],brian:['ac7a7a53470443c27c94f7c14ef77b77','514766c4dfc66a6f5d3e246f0e1f27c1'],josh:['0e4669bd947dad3f741d43073b92d8bd','81b366eefa465f1a920453c03a8e9002'],adam:['4beccd0fe6ffb5ec00dd196a177c8035','9a163df67370ecffbec4032292e5cd64'],megan:['05d4cd5bf7686a4e2818d3ce0e69927f','e7d1046a2da7e6ea23b216a97c350f6d'],sophie:['dcfbb5c4832ddf71ce7f28c8d6709622','778ea866fcf7fba445509fe8cb19119e'],elizabeth:['0301a082ec24ea580d99288d3e1490a2','51105c939c09f5f8b3a73016b17f522a']};
   const SEAT = { y: .44, back: .16 }; // quadril 0,44 m acima dos pés; quadril 0,16 m atrás da beira do degrau
   let people = [], group = null, lastSeats = null, lastLevel = 2, onSwap = null, tick = 0;
   let sc = [0, 0];
@@ -22,12 +24,12 @@
     const L = new THREE.GLTFLoader();
     const want = [];
     for (const n of NAMES) {
-      want.push(['assets/torcida_' + n + '_low.glb', LO, n]);
-      if (!MOB) want.push(['assets/torcida_' + n + '.glb', HI, n]);
+      want.push(['/_blob/' + BLOB[n][1], LO, n, 'assets/torcida_' + n + '_low.glb']);
+      if (!MOB) want.push(['/_blob/' + BLOB[n][0], HI, n, 'assets/torcida_' + n + '.glb']);
     }
     let left = want.length;
     const done = () => { if (--left > 0) return; ready = Object.keys(LO).length > 0; loading = false; if (ready) { console.info('[torcida] pessoas 3D prontas', Object.keys(LO).length, 'modelos'); cb && cb(); } };
-    for (const [url, bag, n] of want) L.load(url, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => done());
+    for (const [url, bag, n, local] of want) L.load(url, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => L.load(local, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => done()));
   }
   function prep(g) {
     g.scene.traverse((o) => {
