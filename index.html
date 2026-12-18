@@ -453,7 +453,11 @@ $('bPeekBack').addEventListener('click',()=>{$('lobby').hidden=false;$('bPeekBac
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.024,24,16),M('#ff8a1e',{emissive:'#ff6a10',emissiveIntensity:.14,roughness:.55}));ball.castShadow=true;scene.add(ball);
 // sombra suave da bola na mesa/chão: dá noção de altura e de onde ela vai quicar
 const bShadow=new THREE.Mesh(new THREE.CircleGeometry(.03,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));bShadow.rotation.x=-Math.PI/2;scene.add(bShadow);
-function ballShadow(){const p=ball.position,over=Math.abs(p.x)<=HW&&Math.abs(p.z)<=HL&&p.y>TH-.01,gy=over?TH+.0015:.002,h=Math.max(0,p.y-gy);
+const BCOL={base:new THREE.Color('#ff8a1e'),top:new THREE.Color('#ff3d1e'),back:new THREE.Color('#3d8bff'),side:new THREE.Color('#c45bff')},bTmp=new THREE.Color();
+function ballTint(){const w=B.w||{t:0,s:0},t=Math.max(-1,Math.min(1,w.t)),sd=Math.max(-1,Math.min(1,Math.abs(w.s)));
+ bTmp.copy(BCOL.base);if(t>.15)bTmp.lerp(BCOL.top,Math.min(1,t)*.8);else if(t<-.15)bTmp.lerp(BCOL.back,Math.min(1,-t)*.85);if(sd>.25)bTmp.lerp(BCOL.side,Math.min(1,sd)*.7);
+ ball.material.color.copy(bTmp).convertSRGBToLinear();ball.material.emissive.copy(ball.material.color).multiplyScalar(.18)}
+function ballShadow(){ballTint();const p=ball.position,over=Math.abs(p.x)<=HW&&Math.abs(p.z)<=HL&&p.y>TH-.01,gy=over?TH+.0015:.002,h=Math.max(0,p.y-gy);
  bShadow.visible=ball.visible&&h<3;bShadow.position.set(p.x+h*.08,gy,p.z+h*.12);bShadow.scale.setScalar(1+h*1.6);bShadow.material.opacity=Math.max(.05,.42-h*.32)}
 if(MOB)ball.scale.setScalar(1.15); // só o desenho; a física usa RB
 // bola laranja; na mesa de madeira (tom parecido) fica branca
@@ -486,6 +490,11 @@ function drawAim(now){
  if(SV.on){SV.p+=SV.dir*.9*(1/60);if(SV.p>=1){SV.p=1;SV.dir=-1}if(SV.p<=.15){SV.p=.15;SV.dir=1}}
  $('pwb').style.width=Math.round(SV.p*100)+'%';$('pwl').textContent=SV.on?'Solte para sacar':MOB?'Força: segure SACAR':'Força: segure para carregar';
 }
+// ---------- impacto da batida ----------
+const FX={stop:0,shake:0,flash:null};
+{const m=new THREE.Mesh(new THREE.RingGeometry(.02,.05,24),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;scene.add(m);FX.flash=m}
+function impact(k,col,p){FX.stop=Math.max(FX.stop,k>1.5?.085:k>1?.05:0);FX.shake=Math.max(FX.shake,k*.012);
+ const f=FX.flash;f.visible=true;f.position.copy(p);f.material.color.set(col||'#ffffff');f.material.opacity=.9;f.scale.setScalar(1);f.userData.t=0;f.userData.k=k}
 const trail=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.019*(1-i/16),8,6),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.42*(1-i/14),depthWrite:false}));scene.add(m);trail.push(m)}
 
 // raquete e jogador
@@ -787,6 +796,7 @@ function doHit(s,pd,ai,tm,kk,g){
  else if(tm==='E'){q.sd*=1.9;q.yaw+=3;q.pitch-=1.5}                                 // adiantado: puxa a direção, mais risco
  else if(tm==='L'){q.sd*=1.5;q.spd*=.88;h*=1.2;q.yaw-=2.5;w*=.7}                    // atrasado: fraco, alto e impreciso
  if(tm)tmToast(tm);
+ if(!ai||S.demo){const big=k===2?2:tm==='P'?1.6:k===3||k===5?1.1:.6;impact(big,k===2?'#ff3b3b':tm==='P'?'#ffd23b':SHOTS[k].c,B.p)}else if(k===2)impact(1.2,'#ff3b3b',B.p);
  if(prepped[ix(s)]!==hitN)charEvent(s,'hit',{bx:B.p.x,k});
  const ws=sh.side?(g&&g.side?g.side:(tx>=0?-1:1))*.95*(tm==='P'?1.2:tm==='L'?.7:1):(Math.random()-.5)*.25*Math.abs(w);
  launch(s,B.p.clone(),tx,-s*d,t,{t:w,s:ws},q,sh.m,h);
@@ -1134,7 +1144,7 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  netTick();
  updatePads(dt);
- if(S.state==='rally'){acc+=dt;while(acc>=STEP){const pz=B.p.z;stepBall(STEP);
+ if(FX.stop>0){FX.stop-=dt}else if(S.state==='rally'){acc+=dt;while(acc>=STEP){const pz=B.p.z;stepBall(STEP);
    if(S.mode==='ai'){checkHit(S.mySide,pz,!!S.demo);checkHit(-S.mySide,pz,true)}else if(S.mode==='online'&&!S.spect)checkHit(S.mySide,pz,false);
    acc-=STEP;if(S.state!=='rally')break}}
  else acc=0;
@@ -1166,6 +1176,8 @@ function frame(now){
   // celular deitado: câmera mais perto e mais alta
   if(MOB&&land&&CAMM<2){tx=me.x*.3+s*.2;ty=CAMM?2.75:3.0;tz=CAMM?2.75:3.1;lx=me.x*.1;ly=.6;lz=.12}
   tz*=s;lz*=s;const k=CAMM===0?.12:.15;cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;cam.lookAt(lx,ly,lz)}
+ if(FX.shake>.0005){const a=FX.shake;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;FX.shake*=Math.pow(.02,dt)}
+ {const f=FX.flash;if(f.visible){f.userData.t+=dt;const t=f.userData.t;f.scale.setScalar(1+t*14*(f.userData.k||1));f.material.opacity=Math.max(0,.9-t*4);f.lookAt(cam.position);if(t>.25)f.visible=false}}
  if(Math.abs(cam.fov-camFov())>.1){cam.fov=camFov();cam.updateProjectionMatrix()}
  {const imm=TOUCH&&$('lobby').hidden&&S.state!=='idle';if(document.body.classList.contains('imm')!==imm){document.body.classList.toggle('imm',imm);setTimeout(resize,50)}}
  {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle'&&!S.spect)}
