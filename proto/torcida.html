@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Protótipo torcida humana</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#03050b;color:#fff;font-family:system-ui}#ui{position:fixed;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}button{padding:8px 12px;border:0;border-radius:10px;background:#1d4fd6;color:#fff;font-weight:700}#lab{position:fixed;left:10px;bottom:10px;font-size:14px;opacity:.85}</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+</head><body>
+<div id="ui"><button data-c="IDLE_SEATED">Parado</button><button data-c="CLAP_SEATED">Palmas</button><button data-c="CHEER_SEATED">Comemorar</button><button id="bv">Câmera</button></div>
+<div id="lab">Protótipo: 2 torcedores humanos sentados (Mixamo) · a cabeça segue a bola</div>
+<script>
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#0b1220');sc.fog=new THREE.Fog('#0b1220',8,22);
+const cam=new THREE.PerspectiveCamera(40,1,.05,60);
+sc.add(new THREE.HemisphereLight('#b9c8ff','#141822',.7));const sun=new THREE.DirectionalLight('#ffffff',1.6);sun.position.set(2,6,4);sc.add(sun);
+const sp=new THREE.SpotLight('#fff3e0',1.2,30,.6,.5);sp.position.set(0,7,6);sc.add(sp);
+// arquibancada como na arena profissional: degraus de 0,42 m de altura e 0,85 m de profundidade
+const stM=new THREE.MeshStandardMaterial({color:'#2b3446',roughness:.8}),seatM=new THREE.MeshStandardMaterial({color:'#1d4fd6',roughness:.6});
+for(let r=0;r<4;r++){const h=(r+1)*.42,b=new THREE.Mesh(new THREE.BoxGeometry(6,h,.85),stM);b.position.set(0,h/2,-(r*.85+.425));sc.add(b);
+ const st=new THREE.Mesh(new THREE.BoxGeometry(6,.04,.04),seatM);st.position.set(0,h+.02,-(r*.85)+.02);sc.add(st)}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:'#17202e'}));floor.rotation.x=-Math.PI/2;sc.add(floor);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshStandardMaterial({color:'#ff7a12',emissive:'#ff5a00',emissiveIntensity:.6}));sc.add(ball);
+const people=[];
+const L=new THREE.GLTFLoader();
+// SEAT: ajuste do quadril no degrau (calibrado nas animações sentadas do Mixamo)
+const SEAT={y:.44,z:-.16};
+function add(url,x,row,ofs){L.load(url,g=>{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if('roughness'in m)m.roughness=Math.max(m.roughness,.72);if('metalness'in m)m.metalness=0}}});
+ const step=(row+1)*.42;root.position.set(x,step-SEAT.y,-(row*.85)+SEAT.z);root.rotation.y=0;sc.add(root);
+ const mx=new THREE.AnimationMixer(root),acts={};for(const c of g.animations){acts[c.name]=mx.clipAction(c)}
+ let head=null,neck=null,spine=null;root.traverse(o=>{if(o.isBone){if(/Head$/.test(o.name))head=o;if(/Neck$/.test(o.name))neck=o;if(/Spine2$/.test(o.name))spine=o}});
+ const p={root,mx,acts,head,neck,spine,cur:null,ofs};people.push(p);play(p,'IDLE_SEATED',0);mx.update(ofs)})}
+function play(p,c,fade){const a=p.acts[c];if(!a||p.cur===a)return;a.reset();a.play();if(p.cur&&fade)p.cur.crossFadeTo(a,fade,false);else if(p.cur)p.cur.stop();p.cur=a}
+add('../assets/torcedor_remy.glb',-.45,0,0);add('../assets/torcedora_kate.glb',.45,0,1.3);
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>people.forEach((p,i)=>setTimeout(()=>play(p,b.dataset.c,.35),i*180)));
+let view=0;const views=[[0,1.0,2.9,0,.75,-.2],[1.9,.95,1.9,0,.75,-.3],[-1.4,1.7,4.6,0,.8,-.3]];
+document.getElementById('bv').onclick=()=>{view=(view+1)%views.length};
+window.__view=v=>{view=v};window.__play=c=>people.forEach(p=>play(p,c,0));window.__ready=()=>people.length===2;
+const V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Euler();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ const t=now*.001;ball.position.set(Math.sin(t*1.7)*1.4,1.1+Math.abs(Math.sin(t*3.4))*.4,2.6);
+ const v=views[view];cam.position.set(v[0],v[1],v[2]);cam.lookAt(v[3],v[4],v[5]);
+ for(const p of people){p.mx.update(dt);
+  // WATCH_BALL: cabeça e um pouco do tronco viram para a bola (somado à animação)
+  if(p.head){p.root.updateMatrixWorld(true);p.head.getWorldPosition(V);const dx=ball.position.x-V.x,dz=ball.position.z-V.z,dy=ball.position.y-V.y;
+   const yaw=Math.max(-.9,Math.min(.9,Math.atan2(dx,dz))),pitch=Math.max(-.4,Math.min(.4,-Math.atan2(dy,Math.hypot(dx,dz))));
+   p.yaw=(p.yaw||0)+(yaw-(p.yaw||0))*Math.min(1,dt*6);p.pitch=(p.pitch||0)+(pitch-(p.pitch||0))*Math.min(1,dt*6);
+   const k=p.cur===p.acts.CHEER_SEATED?.35:1;
+   if(p.spine){Q.setFromEuler(E.set(0,p.yaw*.25*k,0));p.spine.quaternion.multiply(Q)}
+   if(p.neck){Q.setFromEuler(E.set(p.pitch*.4*k,p.yaw*.3*k,0));p.neck.quaternion.multiply(Q)}
+   Q.setFromEuler(E.set(p.pitch*.6*k,p.yaw*.45*k,0));p.head.quaternion.multiply(Q)}}
+ R.render(sc,cam);if(!window.__stop)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
