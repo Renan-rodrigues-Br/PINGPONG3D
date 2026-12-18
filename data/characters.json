@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "default": "atleta",
+  "default": "adam",
   "models": {
     "mannequin": {
       "label": "Manequim de teste (Xbot, esqueleto Mixamo)",
@@ -99,9 +99,7 @@
       "url": "/_blob/fa523c7a2777b1a4070eb5dd08fea3b8",
       "local": "assets/atleta-brasil.glb",
       "height": 1.78,
-      "countries": [
-        "BR"
-      ],
+      "countries": [],
       "materials": {},
       "bones": {
         "hips": "Hips",
@@ -133,6 +131,61 @@
         "celebrate": null
       },
       "animationFiles": []
+    },
+    "adam": {
+      "label": "Atleta (Adam, Mixamo — esportivo)",
+      "url": "/_blob/46c1cb13e684dc0a60fcf594ad3d66cb",
+      "height": 1.8,
+      "countries": [
+        "BR"
+      ],
+      "materials": {},
+      "bones": {
+        "hips": "Hips",
+        "spine0": "Spine",
+        "spineMid": "Spine1",
+        "spine": "Spine2",
+        "head": "Head",
+        "rightArm": "RightArm",
+        "rightForeArm": "RightForeArm",
+        "rightHand": "RightHand",
+        "leftArm": "LeftArm",
+        "leftForeArm": "LeftForeArm",
+        "leftHand": "LeftHand",
+        "leftUpLeg": "LeftUpLeg",
+        "leftLeg": "LeftLeg",
+        "leftFoot": "LeftFoot",
+        "rightUpLeg": "RightUpLeg",
+        "rightLeg": "RightLeg",
+        "rightFoot": "RightFoot"
+      },
+      "attach": {},
+      "animations": {
+        "idle": "idle",
+        "move": "move",
+        "serve": "serve",
+        "forehand": "forehand",
+        "backhand": "backhand",
+        "smash": "smash",
+        "celebrate": null,
+        "victory": "vitoria",
+        "defeat": null,
+        "intro": null,
+        "taunt": null
+      },
+      "animationFiles": [],
+      "mocap": true,
+      "idlePingPong": false,
+      "strokeSpeed": 1.15,
+      "contact": {
+        "forehand": 0.55,
+        "backhand": 0.5,
+        "smash": 0.75,
+        "serve": 0.75
+      },
+      "paddleInHand": true,
+      "sole": 0.045,
+      "local": "assets/atleta-adam.glb"
     }
   }
 }

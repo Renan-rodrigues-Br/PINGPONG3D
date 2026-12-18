@@ -10,6 +10,35 @@
     return bones;
   }
 
+  // Escreve nome e número direto na textura da camisa (sem placa colada nas costas).
+  function printBack(root, spec, u, playerName) {
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+        const src = m.map && m.map.image;
+        if (!src || !src.width) continue;
+        const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+        const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+        const k = src.width / (spec.base || 1024);
+        g.save(); g.translate(spec.cx * k, spec.cy * k); g.rotate((spec.rot || 0) * Math.PI / 180); g.scale(k, k);
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        const draw = (txt, t) => {
+          if (!txt || !t) return;
+          g.font = '900 ' + t.size + 'px "Arial Black", Arial, sans-serif';
+          g.lineWidth = t.size * 0.12; g.strokeStyle = spec.stroke || u.secondary; g.strokeText(txt, 0, t.y, t.maxW);
+          g.fillStyle = spec.fill || u.text; g.fillText(txt, 0, t.y, t.maxW);
+        };
+        draw(String(playerName || '').toUpperCase(), spec.name);
+        draw(String(u.number), spec.number);
+        g.restore();
+        const t = new THREE.CanvasTexture(c);
+        t.flipY = m.map.flipY; t.encoding = m.map.encoding; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT;
+        t.anisotropy = 4; t.needsUpdate = true;
+        m.map = t; m.needsUpdate = true;
+      }
+    });
+  }
+
   function attachPlate(bone, spec, texture) {
     if (!bone || !spec) return null;
     const mat = new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: 0.05, roughness: 0.6,
@@ -56,7 +85,6 @@
       const man = await NS.Assets.manifest();
       const def = man.models[key || man.default];
       if (!def) throw new Error('Modelo não encontrado no characters.json: ' + key);
-      // no artifact o modelo vem de /_blob/; fora dele (GitHub, servidor local) usa o arquivo em assets/
       let gltf;
       try { gltf = await NS.Assets.loadGLB(def.url); }
       catch (e) { if (!def.local) throw e; gltf = await NS.Assets.loadGLB(def.local); }
@@ -85,6 +113,7 @@
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => owned.push(m));
       });
       NS.Uniforms.apply(root, uniform, prep.def.materials);
+      if (prep.def.printBack) printBack(root, prep.def.printBack, uniform, playerName);
 
       const all = findBones(root);
       const bones = {};

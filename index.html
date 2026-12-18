@@ -283,10 +283,13 @@ kbd{display:inline-block;min-width:22px;padding:0 7px;margin:0 2px;border-radius
 @media (max-width:820px){.keyhud{display:none}}
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/RoomEnvironment.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/SkeletonUtils.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="net-config.js"></script>
+<script src="net-online.js"></script>
 <script src="arenas.js"></script>
 <script src="crowd-humans.js"></script>
 <script src="crowd-audio.js"></script>
@@ -1017,7 +1020,8 @@ $('bLobby').addEventListener('click',toLobby);
 // ---------- online (sala via presença) ----------
 let roomNS=null,RM=null,unsub=null,opp=null,match=-1,rm=0,hitSeq=0,ptSeq=0,seen={},tJoin=0;
 (async()=>{try{if(window.claude&&window.claude.use)roomNS=await window.claude.use('room')}catch(e){roomNS=null}
- if(!roomNS)$('onNote').textContent='O modo online funciona quando a página está aberta no Claude. Aqui você pode jogar contra o computador.'})();
+ if(!roomNS&&window.PPNet&&PPNet.ok())roomNS={join:PPNet.join};
+ if(!roomNS)$('onNote').textContent='O modo online ainda não está configurado neste link. Aqui você pode jogar contra o computador.'})();
 function publishHit(){if(!RM)return;hitSeq++;RM.presence({hit:{s:hitSeq,m:match,p:[+B.p.x.toFixed(4),+B.p.y.toFixed(4),+B.p.z.toFixed(4)],v:[+B.v.x.toFixed(4),+B.v.y.toFixed(4),+B.v.z.toFixed(4)],w:[+B.w.t.toFixed(3),+B.w.s.toFixed(3)],l:S.mySide,sv:B.srv?1:0}}).catch(()=>{})}
 function publishPt(){if(!RM)return;ptSeq++;RM.presence({pt:{s:ptSeq,m:match,a:S.sc[0],b:S.sc[1]}}).catch(()=>{})}
 let WATCH=false;
@@ -1025,9 +1029,9 @@ async function goOnline(e,watch){
  audio();WATCH=!!watch;
  const code=String($('code').value||'').replace(/\D/g,'').slice(0,6);
  if(!code){$('onNote').textContent='Digite um código de 1 a 6 números.';return}
- if(!roomNS){$('onNote').textContent='O modo online não está disponível nesta visualização. Abra a página no Claude.';return}
+ if(!roomNS){$('onNote').textContent='O modo online ainda não está configurado neste link.';return}
  $('onNote').textContent='Entrando na mesa '+code+'…';
- try{if(RM){await RM.leave().catch(()=>{})}RM=await roomNS.join('mesa-'+code)}catch(e){$('onNote').textContent='Não consegui entrar na mesa. Tente de novo em alguns segundos.';RM=null;return}
+ try{if(RM){await RM.leave().catch(()=>{})}RM=await roomNS.join('mesa-'+code)}catch(e){$('onNote').textContent='Não consegui entrar na mesa. Se estiver na rede da empresa, a conexão em tempo real (wss na porta 443) pode estar bloqueada; tente de novo ou pelo 4G.';RM=null;return}
  saveName();myName=clean($('nm').value)||'Jogador';tJoin=Date.now();opp=null;match=-1;rm=0;seen={};
  RM.presence({n:myName,f:myFlag,t:tJoin,rm:0,w:WATCH?1:0,pad:[0,.95,HL+.25]}).catch(()=>{});
  S.mode='online';S.demo=false;S.spect=WATCH;S.sc=[0,0];S.state='wait';B.live=false;
