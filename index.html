@@ -219,10 +219,13 @@ body.mob .pad.off{opacity:0}
       </div>
       <div class="card">
         <h3>Online com um amigo</h3>
-        <p class="note">Vocês dois abrem esta página, digitam o mesmo código e clicam em Entrar na mesa.</p>
+        <p class="note">Vocês dois abrem esta página, digitam o mesmo código e clicam em Entrar na mesa. Quem quiser só assistir (numa TV ou outro celular) digita o mesmo código e clica em Só assistir.</p>
         <div class="row">
           <label>Código da mesa<input id="code" inputmode="numeric" maxlength="6"></label>
           <button class="big b2" id="bOn">Entrar na mesa</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="big" id="bWatch" style="background:#2a3550">👀 Só assistir esta mesa</button>
         </div>
         <p class="note" id="onNote"></p>
       </div>
@@ -334,7 +337,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
 // MOB = controle principal é o dedo: painel de botões próprio, arrasto relativo e mesa maior
 const MOB=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('mob',MOB);
 if(MOB){if(!$('stage').requestFullscreen)$('bFull').hidden=true}
-function camFov(){const a=cam.aspect;if(a<.8)return CAMM===2?72:50;if(a<1.1)return CAMM===2?66:58;return TOUCH&&a>1.6&&CAMM!==2?50:46}
+function camFov(){const a=cam.aspect;let sp=false;try{sp=S.spect}catch(e){}if(sp)return a<.8?56:46;if(a<.8)return CAMM===2?72:50;if(a<1.1)return CAMM===2?66:58;return TOUCH&&a>1.6&&CAMM!==2?50:46}
 function resize(){const w=cv.clientWidth||800,h=cv.clientHeight||450;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=camFov();cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 
@@ -419,7 +422,7 @@ $('bPeekBack').addEventListener('click',()=>{$('lobby').hidden=false;$('bPeekBac
 
 // bola e anel de quique
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.024,20,14),M('#ff7a12',{emissive:'#ff5a00',emissiveIntensity:.55,roughness:.35}));ball.castShadow=true;scene.add(ball);
-if(MOB)ball.scale.setScalar(1.6); // só o desenho; a física usa RB
+if(MOB)ball.scale.setScalar(1.15); // só o desenho; a física usa RB
 // bola laranja; na mesa de madeira (tom parecido) fica branca
 function ballColor(){const w=ARN&&ARN.table&&ARN.table()==='wood';ball.material.color.set(w?'#ffffff':'#ff7a12').convertSRGBToLinear();ball.material.emissive.set(w?'#ffffff':'#ff5a00').convertSRGBToLinear();ball.material.emissiveIntensity=w?.3:.55}
 ballColor();
@@ -563,6 +566,7 @@ function phys(p,v,w,dt){
 const SPINS=[{t:0,s:0},{t:1,s:0},{t:-1,s:0},{t:0,s:-1},{t:0,s:1}];
 const SV={k:0,on:false,p:.3,dir:1};
 const S={mode:null,state:'idle',sc:[0,0],server:1,mySide:1,timer:0,msgT:0,names:['',''],flags:['BR','BR'],spect:false};
+window.__ppS=()=>S;
 const target={x:0,f:.35};
 // câmera escolhida pelo jogador (só muda a visão dele; cada um vê do próprio lado)
 const CAMN=['Câmera normal','Câmera perto','Primeira pessoa (POV)'];
@@ -855,7 +859,7 @@ addEventListener('keydown',e=>{if(!keyWait)return;e.preventDefault();e.stopImmed
  keyWait=null;drawKeys()},true);
 $('keyReset').addEventListener('click',()=>{KEYMAP=Object.assign({},KEYDEF);try{localStorage.removeItem('pp-keys')}catch(_){}drawKeys()});
 drawKeys();
-$('bCam').addEventListener('click',()=>{CAMM=(CAMM+1)%3;try{localStorage.setItem('pp-cam',CAMM)}catch(e){}msg(CAMN[CAMM],'',1.2)});
+$('bCam').addEventListener('click',()=>{CAMM=(CAMM+1)%3;try{localStorage.setItem('pp-cam',CAMM)}catch(e){}msg(S.spect?['Câmera de TV','Atrás de '+(S.names[0]||'jogador 1'),'Atrás de '+(S.names[1]||'jogador 2')][CAMM]:CAMN[CAMM],'',1.2)});
 $('bLobby').addEventListener('click',toLobby);
 
 // ---------- online (sala via presença) ----------
@@ -864,28 +868,30 @@ let roomNS=null,RM=null,unsub=null,opp=null,match=-1,rm=0,hitSeq=0,ptSeq=0,seen=
  if(!roomNS)$('onNote').textContent='O modo online funciona quando a página está aberta no Claude. Aqui você pode jogar contra o computador.'})();
 function publishHit(){if(!RM)return;hitSeq++;RM.presence({hit:{s:hitSeq,m:match,p:[+B.p.x.toFixed(4),+B.p.y.toFixed(4),+B.p.z.toFixed(4)],v:[+B.v.x.toFixed(4),+B.v.y.toFixed(4),+B.v.z.toFixed(4)],w:[+B.w.t.toFixed(3),+B.w.s.toFixed(3)],l:S.mySide}}).catch(()=>{})}
 function publishPt(){if(!RM)return;ptSeq++;RM.presence({pt:{s:ptSeq,m:match,a:S.sc[0],b:S.sc[1]}}).catch(()=>{})}
-async function goOnline(){
- audio();
+let WATCH=false;
+async function goOnline(e,watch){
+ audio();WATCH=!!watch;
  const code=String($('code').value||'').replace(/\D/g,'').slice(0,6);
  if(!code){$('onNote').textContent='Digite um código de 1 a 6 números.';return}
  if(!roomNS){$('onNote').textContent='O modo online não está disponível nesta visualização. Abra a página no Claude.';return}
  $('onNote').textContent='Entrando na mesa '+code+'…';
  try{if(RM){await RM.leave().catch(()=>{})}RM=await roomNS.join('mesa-'+code)}catch(e){$('onNote').textContent='Não consegui entrar na mesa. Tente de novo em alguns segundos.';RM=null;return}
  myName=clean($('nm').value)||'Jogador';tJoin=Date.now();opp=null;match=-1;rm=0;seen={};
- RM.presence({n:myName,f:myFlag,t:tJoin,rm:0,pad:[0,.95,HL+.25]}).catch(()=>{});
- S.mode='online';S.spect=false;S.sc=[0,0];S.state='wait';B.live=false;
+ RM.presence({n:myName,f:myFlag,t:tJoin,rm:0,w:WATCH?1:0,pad:[0,.95,HL+.25]}).catch(()=>{});
+ S.mode='online';S.spect=WATCH;S.sc=[0,0];S.state='wait';B.live=false;
  $('lobby').hidden=true;$('endOv').hidden=true;$('chip').hidden=false;
  S.names=[myName,''];S.flags=[myFlag,myFlag];S.mySide=1;setPlayers();
- chip(`Mesa ${code} · esperando seu amigo entrar com o mesmo código`);
- msg('Esperando adversário',`Código da mesa: ${code}`,0);
+ if(WATCH){chip(`Mesa ${code} · você está assistindo`);msg('Assistindo a mesa '+code,'Esperando os dois jogadores',0)}else{chip(`Mesa ${code} · esperando seu amigo entrar com o mesmo código`);msg('Esperando adversário',`Código da mesa: ${code}`,0)}
  S.code=code;
 }
 function chip(t){$('chip').textContent=t}
 function netTick(){
  if(S.mode!=='online'||!RM)return;
  const ps=RM.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.t==='number');
- const pl=ps.slice().sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1));
- const me=pl.findIndex(p=>p.sameTab);if(me<0)return;
+ // quem marcou "só assistir" nunca ocupa lugar de jogador
+ const pl=ps.filter(p=>!p.presence.w).sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1));
+ if(!ps.some(p=>p.sameTab))return;
+ const me=WATCH?99:pl.findIndex(p=>p.sameTab);if(me<0)return;
  const two=pl.slice(0,2);
  const spect=me>=2;
  const o=spect?null:two[1-me]||null;
@@ -902,7 +908,7 @@ function netTick(){
  const names=['',''],flags=['BR','BR'];
  for(let i=0;i<two.length;i++){const pr=two[i].presence;const sd=i===0?1:-1;names[ix(sd)]=two[i].sameTab?myName:clean(pr.n)||'Jogador';flags[ix(sd)]=okFlag(pr.f)}
  if(names.join()!==S.names.join()||flags.join()!==S.flags.join()){S.names=names;S.flags=flags;setPlayers()}
- if(spect){chip(`Mesa ${S.code} · você está assistindo`)}
+ if(spect){chip(`Mesa ${S.code} · assistindo${two.length===2?': '+S.names[0]+' x '+S.names[1]:' · esperando jogadores'}`)}
  // começo da partida
  if(!spect&&o){
   const orm=o.presence.rm|0;
@@ -921,7 +927,8 @@ function netTick(){
  }
  RM.presence({pad:[+PADS[ix(S.mySide)].x.toFixed(3),+PADS[ix(S.mySide)].y.toFixed(3),+PADS[ix(S.mySide)].z.toFixed(3)]}).catch(()=>{});
 }
-$('bOn').addEventListener('click',goOnline);
+$('bOn').addEventListener('click',e=>goOnline(e,false));
+$('bWatch').addEventListener('click',e=>goOnline(e,true));
 
 // ---------- modos ----------
 function startAI(){
@@ -984,6 +991,11 @@ function frame(now){
  if(S.state==='idle'){const a=now*.00012;cam.position.set(Math.sin(a)*4.2,2.6,Math.cos(a)*4.2);cam.lookAt(0,.7,0);
   if(!B.live){B.p.set(Math.sin(now*.0016)*.5,TH+.06+Math.abs(Math.sin(now*.005))*.35,Math.cos(now*.0011)*.9)}}
  else if(window.__camOv){const o=window.__camOv;cam.position.set(o[0],o[1],o[2]);cam.lookAt(o[3],o[4],o[5])}
+ else if(S.spect){const a=cam.aspect,port=a<.8;let tx,ty,tz,lx=0,ly=.7,lz=0;
+  // espectador: 0 = câmera de TV na lateral, 1 = atrás do jogador 1, 2 = atrás do jogador 2
+  if(CAMM===0){tx=port?4.6:4.3;ty=port?5.4:2.5;tz=B.live?B.p.z*.18:0;lx=0;lz=B.live?B.p.z*.25:0}
+  else{const s=CAMM===1?1:-1;tx=s*.35;ty=port?3.6:3.0;tz=s*(port?5.6:5.2);lz=-s*.2;ly=.55}
+  cam.position.x+=(tx-cam.position.x)*.06;cam.position.y+=(ty-cam.position.y)*.06;cam.position.z+=(tz-cam.position.z)*.06;cam.lookAt(lx,ly,lz)}
  else{const s=S.mySide,me=PADS[ix(s)],a=cam.aspect,port=a<.8,mid=a>=.8&&a<1.1;let tx,ty,tz,lx,ly,lz;
   const land=TOUCH&&a>1.6;if(CAMM===0){if(port){tx=me.x*.3+s*.38;ty=3.35;tz=4.7}else if(mid){tx=me.x*.4+s*.3;ty=3.0;tz=4.9}else if(land){tx=me.x*.4+s*.45;ty=2.55;tz=4.3}else{tx=me.x*.4+s*.5;ty=2.75;tz=4.95}lx=me.x*.12+s*(port?.08:.1);ly=port?.42:.6;lz=port?-.4:-.25}
   else if(CAMM===1){if(port){tx=me.x*.4+s*.45;ty=2.55;tz=3.85}else{tx=me.x*.5+s*.25;ty=mid?2.2:2.05;tz=mid?3.7:3.4}lx=me.x*.15;ly=.72;lz=-.4}
@@ -995,7 +1007,7 @@ function frame(now){
   tz*=s;lz*=s;const k=CAMM===0?.12:.15;cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;cam.lookAt(lx,ly,lz)}
  if(Math.abs(cam.fov-camFov())>.1){cam.fov=camFov();cam.updateProjectionMatrix()}
  {const imm=TOUCH&&$('lobby').hidden&&S.state!=='idle';if(document.body.classList.contains('imm')!==imm){document.body.classList.toggle('imm',imm);setTimeout(resize,50)}}
- {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle')}
+ {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle'&&!S.spect)}
  if(MOB){const pe=$('pad'),off=!S.mode||S.spect||S.state==='over'||S.state==='wait';if(pe.hidden!==off)pe.hidden=off;pe.classList.toggle('off',padDone)}
  drawAim(now);
  {const hb=$('bHit'),on=(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
