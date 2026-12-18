@@ -163,6 +163,7 @@ body.mob .pad.off{opacity:0}
       </div>
       <div class="pwl" id="pwl">Força</div><div class="pw"><i id="pwb"></i></div>
     </div>
+    <svg id="gTrail" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4" aria-hidden="true"><polyline id="gLine" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" points="" style="transition:opacity .35s"/></svg>
     <div class="pad" id="pad" hidden><b>↔</b>Arraste aqui<br>para mover</div>
     <button class="serve" id="bServe" hidden>Sacar</button>
     <div class="shotT" id="shotT"></div><div class="tmT" id="tmT"></div><button class="serve hit" id="bHit" hidden>Bater</button>
@@ -191,6 +192,11 @@ body.mob .pad.off{opacity:0}
           <button class="big b2" id="bPeek" type="button">👁 Ver o ambiente</button>
         </div>
         <p class="envnow" id="envNow"></p>
+      </div>
+      <div class="card" id="ctrlCard">
+        <h3>Controle</h3>
+        <label>Como bater<select id="ctrlSel"><option value="gesto">Gesto: deslizar (recomendado)</option><option value="classico">Clássico: botões e teclas</option></select></label>
+        <p class="note" id="ctrlNote"></p>
       </div>
       <div class="card mobonly" id="touchCard">
         <h3>Controles no celular</h3>
@@ -606,9 +612,15 @@ function msg(big,small,secs){$('msg').innerHTML='';if(big){const b=document.crea
 
 // ---------- som ----------
 let AC=null;
-function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadBall()}catch(e){}}
 const SF={smash:[1300,160,.14,'square',.3],soft:[620,380,.05,'sine',.08],hit:[950,420,.06,'square',.12],bounce:[700,450,.045,'triangle',.12],net:[180,120,.1,'sawtooth',.06],floor:[320,200,.05,'triangle',.06],point:[660,990,.25,'triangle',.07],win:[523,1047,.6,'triangle',.08]};
-function sfx(k){if(!AC)return;const fv=CA?CA.fx():1;if(!fv)return;try{const s=SF[k],o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=s[3];o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);g.gain.setValueAtTime(s[4]*fv,t);g.gain.exponentialRampToValueAtTime(.001,t+s[2]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+s[2]+.02)}catch(e){}}
+// sons reais da bolinha (gravação enviada pelo Renan); o som sintético fica de reserva
+const BSND={hit:['hit','hit2'],soft:['soft'],smash:['smash'],bounce:['bounce','bounce2'],floor:['bounce']},BBUF={};let bLoad=false;
+function loadBall(){if(bLoad||!AC)return;bLoad=true;for(const n of ['hit','hit2','soft','smash','bounce','bounce2'])fetch('assets/audio/ball_'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(d=>{BBUF[n]=d}).catch(()=>{})}
+function ballSnd(k,fv){const l=BSND[k];if(!l)return false;const n=l[Math.floor(Math.random()*l.length)],buf=BBUF[n];if(!buf)return false;
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;src.playbackRate.value=(k==='floor'?.72:1)*(.94+Math.random()*.12);
+ g.gain.value=fv*(k==='floor'?.45:k==='bounce'?.8:1);src.connect(g).connect(AC.destination);src.start();return true}
+function sfx(k){if(!AC)return;const fv=CA?CA.fx():1;if(!fv)return;loadBall();if(ballSnd(k,fv))return;try{const s=SF[k],o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=s[3];o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);g.gain.setValueAtTime(s[4]*fv,t);g.gain.exponentialRampToValueAtTime(.001,t+s[2]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+s[2]+.02)}catch(e){}}
 
 // ---------- regras ----------
 const serverFor=sc=>{const t=sc[0]+sc[1];return t<20?(Math.floor(t/2)%2===0?1:-1):(t%2===0?1:-1)};
@@ -718,7 +730,7 @@ function aiShot(){
  if(B.w.t<-.4&&r<.5)return 3;           // responde corte com top
  const q=Math.random();return q<.38?1:q<.6?3:q<.8?4:q<.9+diff*.03?0:2;
 }
-function doHit(s,pd,ai,tm,kk){
+function doHit(s,pd,ai,tm,kk,g){
  const k=ai?aiShot():(kk!=null?kk:shotK),sh=SHOTS[k];
  if(ai&&S.demo){const r=Math.random();tm=r<.5?'P':r<.88?'G':r<.94?'E':'L'}
  let tx,d=sh.d,t=sh.t,w=sh.w,off=0,pw=0,h=sh.h;
@@ -728,6 +740,7 @@ function doHit(s,pd,ai,tm,kk){
   off=Math.min(1,Math.abs(B.p.x-pd.x)/.3);const fwd=-s*pd.vz;pw=Math.min(1,Math.hypot(pd.vx,pd.vz)/4);
   tx=Math.max(-.66,Math.min(.66,B.p.x*.25+pd.vx*.22+(B.p.x-pd.x)*1.3));
   d+=fwd*.08;h*=1-.35*pw;
+  if(g){if(g.tx!=null)tx=g.tx;pw=g.pw;h=sh.h*(1-.35*pw);d=Math.max(.2,Math.min(1.3,sh.d+(g.pw-.4)*.15))} // gesto: direção e força vêm do deslize
  }
  d=Math.max(.2,Math.min(1.3,d));
  // erro de execução: cada causa empurra a bola para um lado de verdade
@@ -744,7 +757,7 @@ function doHit(s,pd,ai,tm,kk){
  else if(tm==='L'){q.sd*=1.5;q.spd*=.88;h*=1.2;q.yaw-=2.5;w*=.7}                    // atrasado: fraco, alto e impreciso
  if(tm)tmToast(tm);
  if(prepped[ix(s)]!==hitN)charEvent(s,'hit',{bx:B.p.x,k});
- const ws=sh.side?(tx>=0?-1:1)*.95*(tm==='P'?1.2:tm==='L'?.7:1):(Math.random()-.5)*.25*Math.abs(w);
+ const ws=sh.side?(g&&g.side?g.side:(tx>=0?-1:1))*.95*(tm==='P'?1.2:tm==='L'?.7:1):(Math.random()-.5)*.25*Math.abs(w);
  launch(s,B.p.clone(),tx,-s*d,t,{t:w,s:ws},q,sh.m,h);
  if(sh.snd!=='hit')sfx(sh.snd);
  if(k!==1)shotToast(k);
@@ -838,7 +851,7 @@ function kick(v,w){if(!w.t&&!w.s)return;v.z+=Math.sign(v.z)*w.t*.9;v.y*=1-w.t*.1
 const TMW={perfect:.045,good:.10,early:.22,late:.14},SW={at:-1};
 const TMN={P:['PERFEITO!','#ffd23b'],G:['BOM','#3ee07a'],E:['ADIANTADO','#ff9a3b'],L:['ATRASADO','#7fb4ff']};
 function gradeT(tau){const a=Math.abs(tau);if(a<=TMW.perfect)return'P';if(a<=TMW.good)return'G';return tau>0?'E':'L'}
-function swing(k){if(S.state==='rally'&&!S.spect){SW.at=performance.now()/1000;SW.k=k==null?null:k}}
+function swing(k,g){if(S.state==='rally'&&!S.spect){SW.at=performance.now()/1000;SW.k=k==null?null:k;SW.g=g||null}}
 // combinações: tecla de efeito + Espaço (personalizáveis). Valor = e.code, ou 'Shift'/'Control'/'Alt' para modificadores
 const KEYDEF={top:'KeyQ',side:'KeyE',back:'KeyC',smash:'Shift',prec:'Control'},KSHOT={top:3,side:5,back:4,smash:2,prec:6};
 let KEYMAP=Object.assign({},KEYDEF);try{Object.assign(KEYMAP,JSON.parse(localStorage.getItem('pp-keys')||'{}'))}catch(e){}
@@ -851,7 +864,7 @@ function checkHit(s,pz,ai){
  if(ai){if(pz*s<pl&&B.p.z*s>=pl&&Math.abs(B.p.x-pd.x)<.26&&B.p.y>.55&&B.p.y<1.9)doHit(s,pd,true);return}
  // jogador: bate quando ele aperta (Espaço, clique, toque ou botão Bater) dentro da janela; se não apertar, a raquete devolve atrasada
  const tau=(pd.z-B.p.z)/B.v.z,reach=Math.abs(B.p.x-pd.x)<.3&&B.p.y>.55&&B.p.y<1.9,now=performance.now()/1000;
- if(SW.at>0&&now-SW.at<=.15&&reach&&tau<=TMW.early&&tau>=-TMW.late){SW.at=-1;doHit(s,pd,false,gradeT(tau),SW.k);return}
+ if(SW.at>0&&now-SW.at<=.15&&reach&&tau<=TMW.early&&tau>=-TMW.late){SW.at=-1;doHit(s,pd,false,gradeT(tau),SW.k,SW.g);return}
  if(tau<-TMW.late+.02&&reach)doHit(s,pd,false,'L');
 }
 function predict(s){
@@ -865,6 +878,37 @@ function predict(s){
 // ---------- entrada ----------
 const keys={};
 function setTargetFromPointer(e){const r=cv.getBoundingClientRect();const nx=(((e.clientX-r.left)/r.width)*2-1)*1.35,ny=(e.clientY-r.top)/r.height;target.x=Math.max(-1,Math.min(1,nx));target.f=Math.max(0,Math.min(1,(1-ny-.08)/.55))}
+// ---------- controle por gesto: deslizar para bater ----------
+let CTRL='gesto';try{CTRL=localStorage.getItem('pp-ctrl')||'gesto'}catch(e){}
+const GST={id:null,pts:[]};let gFade=0;
+const gActive=()=>CTRL==='gesto'&&!!S.mode&&!S.spect&&S.state!=='serve'&&S.state!=='idle';
+function gDraw(col){const r=cv.getBoundingClientRect();$('gLine').setAttribute('points',GST.pts.map(p=>(p[0]-r.left).toFixed(0)+','+(p[1]-r.top).toFixed(0)).join(' '));$('gLine').setAttribute('stroke',col||'rgba(255,255,255,.85)');$('gLine').style.opacity=1}
+function gClassify(){
+ const r=cv.getBoundingClientRect(),U=Math.min(r.width,r.height),P=GST.pts,tEnd=P[P.length-1][2];
+ const Q=P.filter(p=>p[2]>=tEnd-320);if(Q.length<2)Q.unshift(P[0]);
+ const a=Q[0],b=Q[Q.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)/U,dur=Math.max(.04,(b[2]-a[2])/1000),sp=L/dur;
+ if(L<.05)return{k:shotK,g:null,tap:true};
+ let curve=0,cs=0;const cl=Math.hypot(dx,dy);for(const p of Q){const c=((p[0]-a[0])*dy-(p[1]-a[1])*dx)/cl;if(Math.abs(c)>Math.abs(curve))curve=c}cs=curve/cl;
+ const up=-dy/cl,s=S.mySide,pw=Math.max(0,Math.min(1,(sp-1)/3.2));
+ const tx=Math.max(-.66,Math.min(.66,dx/(r.width*.3)*.66))*s;
+ let k=1;
+ if(Math.abs(cs)>.2&&L>.12)k=5;
+ else if(L<.16)k=0;
+ else if(up>.5&&sp>2.6&&B.p.y>TH+.3)k=2;
+ else if(up>.45)k=3;
+ else if(up<-.45)k=4;
+ else if(sp<1.1)k=6;
+ return{k,g:{tx,pw,side:cs>0?1:-1}};
+}
+function gEnd(e){if(e.pointerId!==GST.id)return;GST.id=null;if(GST.pts.length<1)return;const c=gClassify();
+ swing(c.k,c.g);gDraw(SHOTS[c.k].c);if(!c.tap)pickShotFlash(c.k);clearTimeout(gFade);gFade=setTimeout(()=>{$('gLine').style.opacity=0},350)}
+cv.addEventListener('pointerdown',e=>{if(!gActive())return;e.preventDefault();e.stopImmediatePropagation();audio();GST.id=e.pointerId;GST.pts=[[e.clientX,e.clientY,performance.now()]];try{cv.setPointerCapture(e.pointerId)}catch(_){}gDraw()},true);
+cv.addEventListener('pointermove',e=>{if(GST.id===null){if(gActive())e.stopImmediatePropagation();return}if(e.pointerId!==GST.id)return;e.stopImmediatePropagation();GST.pts.push([e.clientX,e.clientY,performance.now()]);if(GST.pts.length>60)GST.pts.shift();gDraw()},true);
+cv.addEventListener('pointerup',e=>{if(GST.id!==null&&e.pointerId===GST.id){e.stopImmediatePropagation();gEnd(e)}},true);
+cv.addEventListener('pointercancel',e=>{if(e.pointerId===GST.id)GST.id=null},true);
+function setCtrl(v){CTRL=v==='classico'?'classico':'gesto';try{localStorage.setItem('pp-ctrl',CTRL)}catch(e){}$('ctrlSel').value=CTRL;
+ $('ctrlNote').textContent=CTRL==='gesto'?'O atleta vai sozinho até a bola. Deslize o dedo ou o mouse (segurando o botão) na hora da batida: para cima = topspin, para baixo = corte, rápido para cima em bola alta = smash, em curva = efeito lateral, curtinho = bola curta, devagar = precisão, só um toque = normal. A direção do deslize é para onde a bola vai.':'Você move a raquete e escolhe o golpe nos botões ou nas teclas, e bate com Espaço, clique ou o botão Bater.'}
+setCtrl(CTRL);$('ctrlSel').addEventListener('change',e=>setCtrl(e.target.value));
 // celular: arrasto relativo (o dedo não precisa ficar em cima da raquete)
 let dragId=null,dragX=0,dragY=0,dragSum=0,padDone=false;
 function dragMove(e){if(e.pointerId!==dragId)return;const r=cv.getBoundingClientRect(),u=Math.min(r.width,r.height);const dx=e.clientX-dragX,dy=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;
@@ -980,7 +1024,7 @@ function startAI(){
  const opts=FLAGS.filter(f=>f[0]!==myFlag);const of=opts[Math.floor(Math.random()*opts.length)];
  S.mode='ai';S.demo=false;S.spect=false;S.mySide=1;S.names=[myName,['Robô Fácil','Robô Médio','Robô Craque'][diff]];S.flags=[myFlag,of[0]];
  S.sc=[0,0];$('lobby').hidden=true;$('endOv').hidden=true;$('chip').hidden=true;setPlayers();
- S.state='point';S.timer=.8;msg('Vamos jogar!',`${S.names[0]} contra ${S.names[1]}`,1.2);
+ S.state='point';S.timer=.8;msg('Vamos jogar!',CTRL==='gesto'?'Deslize para bater: ↑ top · ↓ corte · rápido smash · curva lado':`${S.names[0]} contra ${S.names[1]}`,CTRL==='gesto'?2.6:1.2);
 }
 function startDemo(){
  audio();if(RM){RM.leave().catch(()=>{});RM=null}
@@ -1003,6 +1047,9 @@ function updatePads(dt){
   if(S.mode&&local(s)&&!isAI(s)&&!S.spect){
    if(keys.ArrowLeft||keys.KeyA)target.x-=dt*2.8;if(keys.ArrowRight||keys.KeyD)target.x+=dt*2.8;if(keys.ArrowUp||keys.KeyW)target.f+=dt*1.5;if(keys.ArrowDown||keys.KeyS)target.f-=dt*1.5;
    target.x=Math.max(-1,Math.min(1,target.x));target.f=Math.max(0,Math.min(1,target.f));
+   if(CTRL==='gesto'&&S.state!=='serve'){ // gesto: o atleta vai sozinho para a bola
+    let want=0;if(S.state==='rally'&&B.v.z*s>0){const pr=predict(s);want=pr.x*s}
+    target.x+=(Math.max(-1,Math.min(1,want))-target.x)*Math.min(1,dt*7);target.f+=(.5-target.f)*Math.min(1,dt*3)}
    const tx=target.x*1.0*s,tz=s*(HL+.62-target.f*.57);
    if(S.state==='serve'&&S.server===s){pd.z+=(s*(HL+.3)-pd.z)*Math.min(1,dt*8)}
    else{pd.x+=(tx-pd.x)*Math.min(1,dt*22);pd.z+=(tz-pd.z)*Math.min(1,dt*22)}
@@ -1060,13 +1107,13 @@ function frame(now){
  if(Math.abs(cam.fov-camFov())>.1){cam.fov=camFov();cam.updateProjectionMatrix()}
  {const imm=TOUCH&&$('lobby').hidden&&S.state!=='idle';if(document.body.classList.contains('imm')!==imm){document.body.classList.toggle('imm',imm);setTimeout(resize,50)}}
  {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle'&&!S.spect)}
- if(MOB){const pe=$('pad'),off=!S.mode||S.spect||S.state==='over'||S.state==='wait';if(pe.hidden!==off)pe.hidden=off;pe.classList.toggle('off',padDone)}
+ if(MOB){const pe=$('pad'),off=CTRL==='gesto'||!S.mode||S.spect||S.state==='over'||S.state==='wait';if(pe.hidden!==off)pe.hidden=off;pe.classList.toggle('off',padDone)}
  drawAim(now);
- {const hb=$('bHit'),on=(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
+ {const hb=$('bHit'),on=CTRL!=='gesto'&&(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
  // apresentação ("aura") enquanto espera: no menu e esperando o amigo
  if((S.state==='idle'||S.state==='wait')&&now-(window.__introT||0)>7000){window.__introT=now;for(const sd of[1,-1]){const pl=players[ix(sd)];if(pl&&pl.ctrl&&!(pl.ctrl.busy&&pl.ctrl.busy()))charEvent(sd,'intro')}}
  try{ARN&&ARN.update(dt,now,{bx:B.p.x})}catch(e){}
- {const on=S.state==='rally'||S.state==='point'||(S.state==='serve'&&!myServe());const sh=$('shots');const want=!(on&&S.mode&&!S.spect);if(sh.hidden!==want)sh.hidden=want}
+ {const on=S.state==='rally'||S.state==='point'||(S.state==='serve'&&!myServe());const sh=$('shots');const want=!(on&&S.mode&&!S.spect&&CTRL!=='gesto');if(sh.hidden!==want)sh.hidden=want}
  renderer.render(scene,cam);
  requestAnimationFrame(frame);
 }
