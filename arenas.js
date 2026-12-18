@@ -156,7 +156,7 @@
         const jitter = (seeded(r * 91 + k * 7) - .5) * .12;
         const x = o.axis === 'x' ? o.sign * (d + .1) : k + jitter, z = o.axis === 'x' ? k + jitter : o.sign * (d + .1);
         const yaw = Math.atan2(-x, -z) * 0.25 + (o.axis === 'x' ? (o.sign > 0 ? -Math.PI / 2 : Math.PI / 2) : (o.sign > 0 ? Math.PI : 0)) * 0.75 + (o.axis === 'x' ? 0 : 0);
-        seats.push({ x, y: h, z, yaw: facing(x, z, o), sit: true });
+        seats.push({ x, y: h, z, yaw: facing(x, z, o), sit: true, st: o.depth, ax: o.axis });
       }
     }
     return seats;
@@ -518,7 +518,8 @@
       this.people = [];
       const keep = this.level === 0 ? 0 : this.level === 1 ? .35 : 1;
       const cap = this.level === 1 ? 160 : 520;
-      let list = seats.filter((s, i) => seeded(i * 3.7 + 1) < (s.sit ? .86 : 1) * keep);
+      const H = window.PPHumans && window.PPHumans.count && window.PPHumans.count() > 0; // com a torcida humana, os bonecos sentados saem
+      let list = seats.filter((s, i) => !s.human && !(H && s.sit) && seeded(i * 3.7 + 1) < (s.sit ? .86 : 1) * keep);
       if (list.length > cap) { const step = list.length / cap; list = Array.from({ length: cap }, (_, i) => list[Math.floor(i * step)]); }
       if (!list.length) return;
       const n = list.length, G = this.geos, g = new THREE.Group();
@@ -632,6 +633,7 @@
       base.hemi.color = lin(e.hemi[0]); base.hemi.groundColor = lin(e.hemi[1]); base.hemi.intensity = e.hemi[2];
       base.sun.intensity = e.sun; base.spot.color = lin(e.spot[0]); base.spot.intensity = e.spot[1];
       renderer.toneMappingExposure = e.exp || .92;
+      if (window.PPHumans) window.PPHumans.build(d.seats, CrowdManager.level);
       CrowdManager.build(d.seats, d.palette);
       if (d.board && NS._last) d.board(NS._last);
     },
@@ -652,6 +654,7 @@
     C = { TH: ctx.TH, HL: ctx.HL, HW: ctx.HW, NET: ctx.NET };
     base = { env: ctx.baseEnv, table: ctx.baseTable, hemi: ctx.hemi, sun: ctx.sun, spot: ctx.spot };
     CrowdManager.init();
+    if (window.PPHumans) window.PPHumans.init({ THREE, scene, onSwap: () => { if (ArenaManager.data) CrowdManager.build(ArenaManager.data.seats, ArenaManager.data.palette); } });
     CrowdManager.level = +EnvironmentSelector.get('crowd', '2');
     ArenaManager.set(EnvironmentSelector.get('arena', 'professional'));
     TableSkinManager.set(EnvironmentSelector.get('table', 'blue'));
@@ -659,8 +662,8 @@
   NS.arena = () => ArenaManager.cur; NS.table = () => TableSkinManager.cur; NS.crowd = () => CrowdManager.level;
   NS.setArena = (id) => { ArenaManager.set(id); EnvironmentSelector.put('arena', ArenaManager.cur); };
   NS.setTable = (id) => { TableSkinManager.set(id); EnvironmentSelector.put('table', TableSkinManager.cur); };
-  NS.setCrowd = (lv) => { CrowdManager.level = lv; EnvironmentSelector.put('crowd', String(lv)); if (ArenaManager.data) CrowdManager.build(ArenaManager.data.seats, ArenaManager.data.palette); };
-  NS.update = (dt, now, info) => { CrowdReactions.update(dt); ArenaManager.update(dt); CrowdManager.update(dt, now, info || {}); };
-  NS.event = (type, info) => CrowdReactions.event(type, info);
-  NS.score = (d) => { NS._last = d; if (ArenaManager.data && ArenaManager.data.board) ArenaManager.data.board(d); };
+  NS.setCrowd = (lv) => { CrowdManager.level = lv; EnvironmentSelector.put('crowd', String(lv)); if (ArenaManager.data) { if (window.PPHumans) window.PPHumans.build(ArenaManager.data.seats, lv); CrowdManager.build(ArenaManager.data.seats, ArenaManager.data.palette); } };
+  NS.update = (dt, now, info) => { CrowdReactions.update(dt); ArenaManager.update(dt); CrowdManager.update(dt, now, info || {}); if (window.PPHumans) window.PPHumans.update(dt, now, info || {}); };
+  NS.event = (type, info) => { CrowdReactions.event(type, info); if (window.PPHumans) window.PPHumans.event(type, info); };
+  NS.score = (d) => { NS._last = d; if (window.PPHumans && d) window.PPHumans.score(d.sc); if (ArenaManager.data && ArenaManager.data.board) ArenaManager.data.board(d); };
 })();

@@ -287,6 +287,7 @@ kbd{display:inline-block;min-width:22px;padding:0 7px;margin:0 2px;border-radius
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="arenas.js"></script>
+<script src="crowd-humans.js"></script>
 <script src="crowd-audio.js"></script>
 <script>window.THREE&&["CharacterAssets","CountryUniforms","CharacterModel","CharacterAnimations","CharacterController","CharacterSystem"].forEach(n=>document.write('<script src="chars/'+n+'.js"><\/script>'))</script>
 <script>
@@ -1173,7 +1174,7 @@ function frame(now){
  {const hb=$('bHit'),on=CTRL!=='gesto'&&(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
  // apresentação ("aura") enquanto espera: no menu e esperando o amigo
  if((S.state==='idle'||S.state==='wait')&&now-(window.__introT||0)>7000){window.__introT=now;for(const sd of[1,-1]){const pl=players[ix(sd)];if(pl&&pl.ctrl&&!(pl.ctrl.busy&&pl.ctrl.busy()))charEvent(sd,'intro')}}
- try{ARN&&ARN.update(dt,now,{bx:B.p.x})}catch(e){}
+ try{ARN&&ARN.update(dt,now,{bx:B.p.x,by:B.p.y,bz:B.p.z})}catch(e){}
  {const on=S.state==='rally'||S.state==='point'||(S.state==='serve'&&!myServe());const sh=$('shots');const want=!(on&&S.mode&&!S.spect&&CTRL!=='gesto');if(sh.hidden!==want)sh.hidden=want}
  renderer.render(scene,cam);
  requestAnimationFrame(frame);
