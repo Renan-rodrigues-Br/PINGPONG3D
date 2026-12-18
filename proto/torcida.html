@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 </head><body>
 <div id="ui"><button data-c="IDLE_SEATED">Parado</button><button data-c="CLAP_SEATED">Palmas</button><button data-c="CHEER_SEATED">Comemorar</button><button id="bv">Câmera</button></div>
-<div id="lab">Protótipo: 2 torcedores humanos sentados (Mixamo) · a cabeça segue a bola</div>
+<div id="lab">Protótipo: 8 torcedores humanos sentados (Mixamo) · a cabeça segue a bola</div>
 <script>
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;document.body.appendChild(R.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color('#0b1220');sc.fog=new THREE.Fog('#0b1220',8,22);
@@ -24,17 +24,18 @@ const people=[];
 const L=new THREE.GLTFLoader();
 // SEAT: ajuste do quadril no degrau (calibrado nas animações sentadas do Mixamo)
 const SEAT={y:.44,z:-.16};
-function add(url,x,row,ofs){L.load(url,g=>{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if('roughness'in m)m.roughness=Math.max(m.roughness,.72);if('metalness'in m)m.metalness=0}}});
+function add(url,x,row,ofs){L.load(url,g=>{const root=g.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const ms=Array.isArray(o.material)?o.material:[o.material];const hair=/hair|lash|brow/i.test(o.name);for(const m of ms){if('roughness'in m)m.roughness=Math.max(m.roughness,.72);if('metalness'in m)m.metalness=0;if(hair){m.transparent=false;m.alphaTest=.45;m.depthWrite=true}else{m.transparent=false;m.opacity=1;m.alphaTest=0;m.alphaMap=null;m.depthWrite=true}m.needsUpdate=true}}});
  const step=(row+1)*.42;root.position.set(x,step-SEAT.y,-(row*.85)+SEAT.z);root.rotation.y=0;sc.add(root);
  const mx=new THREE.AnimationMixer(root),acts={};for(const c of g.animations){acts[c.name]=mx.clipAction(c)}
  let head=null,neck=null,spine=null;root.traverse(o=>{if(o.isBone){if(/Head$/.test(o.name))head=o;if(/Neck$/.test(o.name))neck=o;if(/Spine2$/.test(o.name))spine=o}});
  const p={root,mx,acts,head,neck,spine,cur:null,ofs};people.push(p);play(p,'IDLE_SEATED',0);mx.update(ofs)})}
 function play(p,c,fade){const a=p.acts[c];if(!a||p.cur===a)return;a.reset();a.play();if(p.cur&&fade)p.cur.crossFadeTo(a,fade,false);else if(p.cur)p.cur.stop();p.cur=a}
-add('../assets/torcedor_remy.glb',-.45,0,0);add('../assets/torcedora_kate.glb',.45,0,1.3);
+const N=['remy','kate','brian','megan','josh','sophie','adam','elizabeth'];
+N.forEach((n,i)=>add('../assets/torcida_'+n+'.glb',(i%4-1.5)*.62,Math.floor(i/4),i*.37));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>people.forEach((p,i)=>setTimeout(()=>play(p,b.dataset.c,.35),i*180)));
-let view=0;const views=[[0,1.0,2.9,0,.75,-.2],[1.9,.95,1.9,0,.75,-.3],[-1.4,1.7,4.6,0,.8,-.3]];
+let view=0;const views=[[0,1.5,4.0,0,.95,-.5],[2.6,1.3,2.6,0,.95,-.6],[-1.4,1.7,4.6,0,.8,-.3]];
 document.getElementById('bv').onclick=()=>{view=(view+1)%views.length};
-window.__view=v=>{view=v};window.__play=c=>people.forEach(p=>play(p,c,0));window.__ready=()=>people.length===2;
+window.__view=v=>{view=v};window.__play=c=>people.forEach(p=>play(p,c,0));window.__ready=()=>people.length===N.length;
 const V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Euler();
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
