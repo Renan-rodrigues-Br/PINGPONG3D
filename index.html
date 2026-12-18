@@ -72,6 +72,7 @@ body.imm .serve,body.imm .shots{bottom:calc(12px + env(safe-area-inset-bottom))}
 .shotT{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(1);font-weight:900;font-size:30px;letter-spacing:1px;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.9);opacity:0;transition:opacity .25s,transform .25s}
 .shotT.on{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 .tmT{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.8);font-weight:900;font-size:24px;letter-spacing:2px;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.9);opacity:0;transition:opacity .2s,transform .2s}
+#chgBar{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:180px;height:12px;border-radius:8px;background:rgba(10,14,22,.7);box-shadow:0 0 0 2px rgba(255,255,255,.35);pointer-events:none;z-index:6}#chgBar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#3ee07a,#ffd23b 60%,#ff3b3b)}#chgBar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font:800 11px system-ui;color:#fff;text-shadow:0 1px 3px #000}
 .tmT.on{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
 .serve.hit{left:12px;right:auto;background:#1f8f4e;box-shadow:0 4px 0 #0f5a30;touch-action:none;user-select:none}
 .chip{position:absolute;left:10px;bottom:10px;background:rgba(10,14,22,.82);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut);max-width:calc(100% - 140px)}
@@ -166,7 +167,7 @@ body.mob .pad.off{opacity:0}
     <svg id="gTrail" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4" aria-hidden="true"><polyline id="gLine" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" points="" style="transition:opacity .35s"/></svg>
     <div class="pad" id="pad" hidden><b>↔</b>Arraste aqui<br>para mover</div>
     <button class="serve" id="bServe" hidden>Sacar</button>
-    <div class="shotT" id="shotT"></div><div class="tmT" id="tmT"></div><div class="keyhud" id="keyHud" hidden></div><button class="serve hit" id="bHit" hidden>Bater</button>
+    <div class="shotT" id="shotT"></div><div class="tmT" id="tmT"></div><div id="chgBar" hidden><i></i><span>força</span></div><div class="keyhud" id="keyHud" hidden></div><button class="serve hit" id="bHit" hidden>Bater</button>
     <div class="shots" id="shots" hidden>
       <button data-k="0" style="--c:#9ad7ff" title="Curta: fraquinha, cai perto da rede (tecla 1)"><b>🪶</b>Curta</button>
       <button data-k="1" class="on" style="--c:#3ee07a" title="Normal (tecla 2)"><b>●</b>Normal</button>
@@ -256,8 +257,8 @@ body.mob .pad.off{opacity:0}
 <section class="ctl">
   <h2>Controles</h2>
   <div class="cg">
-  <div class="c pconly"><b>Bater com gesto</b><div>Segure o botão do mouse e deslize na hora da batida (modo Gesto, o padrão): <span class="g">↑ topspin</span> · <span class="g">↓ corte</span> · <span class="g">curva = lado</span> · <span class="g">rápido ↑ = smash</span> · <span class="g">toque = normal</span>. O atleta vai sozinho até a bola.</div></div>
-  <div class="c pconly"><b>Bater no teclado</b><div><kbd>Espaço</kbd> na hora em que a bola chega. Com efeito: <kbd>Q</kbd>+<kbd>Espaço</kbd> top, <kbd>C</kbd>+<kbd>Espaço</kbd> corte, <kbd>E</kbd>+<kbd>Espaço</kbd> lado, <kbd>Shift</kbd>+<kbd>Espaço</kbd> smash, <kbd>Ctrl</kbd>+<kbd>Espaço</kbd> precisão.</div></div>
+  <div class="c pconly"><b>Bater com gesto</b><div>Segure o botão do mouse parado para carregar a força e depois deslize na hora da batida (modo Gesto, o padrão): <span class="g">↑ topspin</span> · <span class="g">↓ corte</span> · <span class="g">curva = lado</span> · <span class="g">rápido ↑ = smash</span> · <span class="g">toque = normal</span>. O atleta vai sozinho até a bola.</div></div>
+  <div class="c pconly"><b>Bater no teclado</b><div>Segure <kbd>Espaço</kbd> para carregar a força (barra na tela) e <b>solte</b> na hora em que a bola chega: quanto mais tempo segurando, mais forte e com mais efeito. Com efeito: <kbd>Q</kbd>+<kbd>Espaço</kbd> top, <kbd>C</kbd>+<kbd>Espaço</kbd> corte, <kbd>E</kbd>+<kbd>Espaço</kbd> lado, <kbd>Shift</kbd>+<kbd>Espaço</kbd> smash, <kbd>Ctrl</kbd>+<kbd>Espaço</kbd> precisão.</div></div>
   <div class="c pconly"><b>Escolher golpe</b><div><kbd>1</kbd> curta <kbd>2</kbd> normal <kbd>3</kbd> forte <kbd>4</kbd> top <kbd>5</kbd> corte <kbd>6</kbd> lado <kbd>7</kbd> precisão. Fica valendo para o <kbd>Espaço</kbd>.</div></div>
   <div class="c pconly"><b>Mover</b><div>No modo Clássico: mouse, ou <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> para os lados e <kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>S</kbd> para perto ou longe da mesa.</div></div>
   <div class="c pconly"><b>Sacar</b><div>Mire com o mouse (a mira verde mostra o quique), escolha o efeito com <kbd>1</kbd> a <kbd>5</kbd>, segure <kbd>Espaço</kbd> para carregar a força e solte. O saque quica primeiro do seu lado.</div></div>
@@ -780,7 +781,7 @@ function doHit(s,pd,ai,tm,kk,g){
   off=Math.min(1,Math.abs(B.p.x-pd.x)/.3);const fwd=-s*pd.vz;pw=Math.min(1,Math.hypot(pd.vx,pd.vz)/4);
   tx=Math.max(-.66,Math.min(.66,B.p.x*.25+pd.vx*.22+(B.p.x-pd.x)*1.3));
   d+=fwd*.08;h*=1-.35*pw;
-  if(g){if(g.tx!=null)tx=g.tx;pw=g.pw;h=sh.h*(1-.35*pw);d=Math.max(.2,Math.min(1.3,sh.d+(g.pw-.4)*.15))} // gesto: direção e força vêm do deslize
+  if(g){if(g.tx!=null)tx=g.tx;pw=g.pw;if(g.hold!=null)w*=.75+.6*pw;h=sh.h*(1-.35*pw);d=Math.max(.2,Math.min(1.3,sh.d+(g.pw-.4)*.15))} // gesto: direção e força vêm do deslize
  }
  d=Math.max(.2,Math.min(1.3,d));
  // erro de execução: cada causa empurra a bola para um lado de verdade
@@ -903,6 +904,12 @@ function kick(v,w){if(!w.t&&!w.s)return;v.z+=Math.sign(v.z)*w.t*.9;v.y*=1-w.t*.1
 const TMW={perfect:.045,good:.10,early:.22,late:.14},SW={at:-1};
 const TMN={P:['PERFEITO!','#ffd23b'],G:['BOM','#3ee07a'],E:['ADIANTADO','#ff9a3b'],L:['ATRASADO','#7fb4ff']};
 function gradeT(tau){const a=Math.abs(tau);if(a<=TMW.perfect)return'P';if(a<=TMW.good)return'G';return tau>0?'E':'L'}
+// ---------- força por tempo segurando (Espaço, clique, dedo ou botão Bater) ----------
+const CHG={on:false,t0:0,k:null,src:null};const CHG_FULL=.75;
+function chgLevel(){return CHG.on?Math.min(1,(performance.now()/1000-CHG.t0)/CHG_FULL):0}
+function chgStart(k,src){if(S.state!=='rally'&&S.state!=='point'&&!(S.state==='serve'&&!myServe()))return false;if(S.spect)return false;CHG.on=true;CHG.t0=performance.now()/1000;CHG.k=k;CHG.src=src;return true}
+function chgRelease(src,g){if(!CHG.on||(src&&CHG.src!==src))return;const pw=chgLevel(),k=CHG.k;CHG.on=false;
+ const gg=g||{tx:null,pw:0};gg.pw=Math.max(gg.pw||0,pw);gg.hold=pw;swing(k,gg)}
 function swing(k,g){if(S.state==='rally'&&!S.spect){SW.at=performance.now()/1000;SW.k=k==null?null:k;SW.g=g||null}}
 // combinações: tecla de efeito + Espaço (personalizáveis). Valor = e.code, ou 'Shift'/'Control'/'Alt' para modificadores
 const KEYDEF={top:'KeyQ',side:'KeyE',back:'KeyC',smash:'Shift',prec:'Control'},KSHOT={top:3,side:5,back:4,smash:2,prec:6};
@@ -953,9 +960,10 @@ function gClassify(){
  return{k,g:{tx,pw,side:cs>0?1:-1}};
 }
 function gEnd(e){if(e.pointerId!==GST.id)return;GST.id=null;if(GST.pts.length<1)return;const c=gClassify();
+ {const hold=GST.hold!=null?GST.hold:chgLevel();CHG.on=false;GST.hold=null;if(!c.g)c.g={tx:null,pw:0};c.g.pw=Math.max(c.g.pw||0,hold);c.g.hold=hold}
  swing(c.k,c.g);gDraw(SHOTS[c.k].c);if(!c.tap)pickShotFlash(c.k);clearTimeout(gFade);gFade=setTimeout(()=>{$('gLine').style.opacity=0},350)}
-cv.addEventListener('pointerdown',e=>{if(!gActive())return;e.preventDefault();e.stopImmediatePropagation();audio();GST.id=e.pointerId;GST.pts=[[e.clientX,e.clientY,performance.now()]];try{cv.setPointerCapture(e.pointerId)}catch(_){}gDraw()},true);
-cv.addEventListener('pointermove',e=>{if(GST.id===null){if(gActive())e.stopImmediatePropagation();return}if(e.pointerId!==GST.id)return;e.stopImmediatePropagation();GST.pts.push([e.clientX,e.clientY,performance.now()]);if(GST.pts.length>60)GST.pts.shift();gDraw()},true);
+cv.addEventListener('pointerdown',e=>{if(!gActive())return;e.preventDefault();GST.hold=null;chgStart(null,'g');e.stopImmediatePropagation();audio();GST.id=e.pointerId;GST.pts=[[e.clientX,e.clientY,performance.now()]];try{cv.setPointerCapture(e.pointerId)}catch(_){}gDraw()},true);
+cv.addEventListener('pointermove',e=>{if(GST.id===null){if(gActive())e.stopImmediatePropagation();return}if(e.pointerId!==GST.id)return;e.stopImmediatePropagation();GST.pts.push([e.clientX,e.clientY,performance.now()]);if(GST.hold==null&&Math.hypot(e.clientX-GST.pts[0][0],e.clientY-GST.pts[0][1])>10){GST.hold=chgLevel();CHG.on=false}if(GST.pts.length>60)GST.pts.shift();gDraw()},true);
 cv.addEventListener('pointerup',e=>{if(GST.id!==null&&e.pointerId===GST.id){e.stopImmediatePropagation();gEnd(e)}},true);
 cv.addEventListener('pointercancel',e=>{if(e.pointerId===GST.id)GST.id=null},true);
 function setCtrl(v){CTRL=v==='classico'?'classico':'gesto';try{localStorage.setItem('pp-ctrl',CTRL)}catch(e){}$('ctrlSel').value=CTRL;
@@ -969,14 +977,15 @@ function dragEnd(e){if(e.pointerId===dragId)dragId=null}
 if(MOB){cv.addEventListener('pointerup',dragEnd);cv.addEventListener('pointercancel',dragEnd)}
 cv.addEventListener('pointermove',e=>MOB?dragMove(e):setTargetFromPointer(e));
 let downAt=0,downX=0,downY=0;
-cv.addEventListener('pointerdown',e=>{audio();if(MOB){e.preventDefault();if(dragId===null){dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY}else swing();return}swing();setTargetFromPointer(e);downAt=performance.now();downX=e.clientX;downY=e.clientY;startCharge()});
+cv.addEventListener('pointerdown',e=>{audio();if(!MOB&&chgStart(null,'mouse')){setTargetFromPointer(e);return}if(MOB){e.preventDefault();if(dragId===null){dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY}else swing();return}swing();setTargetFromPointer(e);downAt=performance.now();downX=e.clientX;downY=e.clientY;startCharge()});
 let svId=null; // no celular só o dedo que está no botão Sacar solta o saque
-addEventListener('pointerup',e=>{if(SV.on&&(!MOB||e.pointerId===svId))tryServe()});
+addEventListener('pointerup',e=>{chgRelease('mouse');if(SV.on&&(!MOB||e.pointerId===svId))tryServe()});
 addEventListener('pointercancel',e=>{if(e.pointerId===svId)SV.on=false});
-addEventListener('keydown',e=>{if(S.state==='idle'||!$('lobby').hidden)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=1;if((e.code==='Space'||e.code==='Enter')&&!e.repeat){const c=comboShot(e);if(c!=null&&S.state==='rally')pickShotFlash(c);swing(c);startCharge()}const n='1234567'.indexOf(e.key);if(n>=0){if(myServe())pickSpin(n);else pickShot(n)}});
-addEventListener('keyup',e=>{keys[e.code]=0;if((e.code==='Space'||e.code==='Enter')&&SV.on)tryServe()});
+addEventListener('keydown',e=>{if(S.state==='idle'||!$('lobby').hidden)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=1;if((e.code==='Space'||e.code==='Enter')&&!e.repeat){const c=comboShot(e);if(c!=null&&S.state==='rally')pickShotFlash(c);if(!chgStart(c,'key'))swing(c);startCharge()}const n='1234567'.indexOf(e.key);if(n>=0){if(myServe())pickSpin(n);else pickShot(n)}});
+addEventListener('keyup',e=>{keys[e.code]=0;if(e.code==='Space'||e.code==='Enter')chgRelease('key');if((e.code==='Space'||e.code==='Enter')&&SV.on)tryServe()});
 $('bServe').addEventListener('pointerdown',e=>{e.preventDefault();audio();svId=e.pointerId;startCharge()});
-$('bHit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();if(MOB)pickShot(1);swing(MOB?1:null)});
+$('bHit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();if(MOB)pickShot(1);if(!chgStart(MOB?1:null,'btn'))swing(MOB?1:null)});
+$('bHit').addEventListener('pointerup',e=>{e.preventDefault();chgRelease('btn')});$('bHit').addEventListener('pointercancel',()=>{CHG.on=false});
 const myServe=()=>S.state==='serve'&&local(S.server)&&!(S.mode==='ai'&&S.server===-S.mySide);
 function startCharge(){if(!myServe()||SV.on)return;SV.on=true;SV.p=.15;SV.dir=1}
 function tryServe(){if(myServe()&&S.timer<=0)serve(S.server,true);else SV.on=false}
@@ -991,7 +1000,7 @@ let khudK='';function keyHud(){const el=$('keyHud');const on=KHUD&&!MOB&&!!S.mod
  if(el.hidden===on)el.hidden=!on;if(!on)return;const kn=c=>'<kbd>'+kname(c)+'</kbd>';
  const k=myServe()?'srv':CTRL==='gesto'?'g':'c';if(k===khudK)return;khudK=k;el.style.bottom=k==='c'?'74px':'12px';
  el.innerHTML=k==='srv'?'<span><kbd>1</kbd>–<kbd>5</kbd> efeito</span><span>segure <kbd>Espaço</kbd> força</span><span>mouse mira</span><span><kbd>H</kbd> esconder</span>'
- :'<span><kbd>Espaço</kbd> bater</span><span>'+kn(KEYMAP.top)+' top</span><span>'+kn(KEYMAP.back)+' corte</span><span>'+kn(KEYMAP.side)+' lado</span><span>'+kn(KEYMAP.smash)+' smash</span><span>'+kn(KEYMAP.prec)+' precisão</span>'+(k==='g'?'<span>ou deslize o mouse</span>':'<span><kbd>1</kbd>–<kbd>7</kbd> golpe</span>')+'<span><kbd>H</kbd> esconder</span>'}
+ :'<span>segure <kbd>Espaço</kbd> = força, solte = bate</span><span>'+kn(KEYMAP.top)+' top</span><span>'+kn(KEYMAP.back)+' corte</span><span>'+kn(KEYMAP.side)+' lado</span><span>'+kn(KEYMAP.smash)+' smash</span><span>'+kn(KEYMAP.prec)+' precisão</span>'+(k==='g'?'<span>ou deslize o mouse</span>':'<span><kbd>1</kbd>–<kbd>7</kbd> golpe</span>')+'<span><kbd>H</kbd> esconder</span>'}
 const KLAB={top:'Topspin',side:'Efeito lateral',back:'Backspin (corte)',smash:'Smash',prec:'Golpe de precisão'};
 const kname=c=>c==='Control'?'Ctrl':c==='Shift'?'Shift':c==='Alt'?'Alt':c.replace(/^Key/,'').replace(/^Digit/,'');
 let keyWait=null;
@@ -1183,6 +1192,7 @@ function frame(now){
  {const mine=players[ix(S.mySide)];if(mine&&mine.root)mine.root.visible=!(CAMM===2&&S.state!=='idle'&&!S.spect)}
  if(MOB){const pe=$('pad'),off=CTRL==='gesto'||!S.mode||S.spect||S.state==='over'||S.state==='wait';if(pe.hidden!==off)pe.hidden=off;pe.classList.toggle('off',padDone)}
  drawAim(now);keyHud();
+ {const cb=$('chgBar'),on=CHG.on;if(cb.hidden===on)cb.hidden=!on;if(on)cb.firstChild.style.width=(chgLevel()*100).toFixed(0)+'%'}
  {const hb=$('bHit'),on=CTRL!=='gesto'&&(S.state==='rally'||MOB&&(S.state==='point'||S.state==='serve'&&!myServe()))&&!S.spect&&!!S.mode;if(hb.hidden===on)hb.hidden=!on}
  // apresentação ("aura") enquanto espera: no menu e esperando o amigo
  if((S.state==='idle'||S.state==='wait')&&now-(window.__introT||0)>7000){window.__introT=now;for(const sd of[1,-1]){const pl=players[ix(sd)];if(pl&&pl.ctrl&&!(pl.ctrl.busy&&pl.ctrl.busy()))charEvent(sd,'intro')}}
