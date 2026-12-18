@@ -11,7 +11,7 @@
   const NAMES = ['remy', 'kate', 'brian', 'megan', 'josh', 'sophie', 'adam', 'elizabeth'];
   const HI = {}, LO = {}, STAND = {}; // gltf por nome; STAND.clips = animações em pé (servem em todos: mesmo esqueleto Mixamo)
   // no artifact os modelos ficam em /_blob/; fora dele (GitHub, servidor local) em assets/
-  const BLOB = {remy:['52124b42451792bcdda8ba152ee3aa1d','0e3bf2c3915a3572f2e869d58503975b'],kate:['98537ee0cf1083b3f30b323a65a36195','405159a9e5f7e3653e8d013ac0f3ef34'],brian:['ac7a7a53470443c27c94f7c14ef77b77','514766c4dfc66a6f5d3e246f0e1f27c1'],josh:['0e4669bd947dad3f741d43073b92d8bd','81b366eefa465f1a920453c03a8e9002'],adam:['4beccd0fe6ffb5ec00dd196a177c8035','9a163df67370ecffbec4032292e5cd64'],megan:['05d4cd5bf7686a4e2818d3ce0e69927f','e7d1046a2da7e6ea23b216a97c350f6d'],sophie:['dcfbb5c4832ddf71ce7f28c8d6709622','778ea866fcf7fba445509fe8cb19119e'],elizabeth:['0301a082ec24ea580d99288d3e1490a2','51105c939c09f5f8b3a73016b17f522a']};
+  const BLOB = {remy:['3e8f4cd37a6675d117864d8078de873d','3073802c0d4870bb6a0b3f67a40df64f'],kate:['93de68742821a46c131c6fa77a960ed2','2ac46a5ac8d89739ea39b743b5ac8987'],brian:['37285b857ffef2899502756b960ace25','1b422907a762aafbbd5cd43932eed870'],josh:['f42579ea2befe6f9775162b31b4f5155','53761d38640bbf75919735ff9450d008'],adam:['d6feb20bcf58cc08b08b38735107b58f','eb586953b75bb69249464bc236c60d0f'],megan:['47ee5ac4920d0b1989a38a9be22c8aee','e3bdc73d614ffbf96f584ee416536650'],sophie:['ec3cc52ee522544d2f9302f2300c7229','05dfb8f23ca78306717c3ed8bc80d8fe'],elizabeth:['52652318f530b51d8e432ecbe3e3cfdd','176c3deeb9885fc52a0c12ede294a376']};
   const SEAT = { y: .44, back: .16 }; // quadril 0,44 m acima dos pés; quadril 0,16 m atrás da beira do degrau
   let people = [], group = null, lastSeats = null, lastLevel = 2, onSwap = null, tick = 0;
   let sc = [0, 0];
@@ -27,16 +27,17 @@
       want.push(['/_blob/' + BLOB[n][1], LO, n, 'assets/torcida_' + n + '_low.glb']);
       if (!MOB) want.push(['/_blob/' + BLOB[n][0], HI, n, 'assets/torcida_' + n + '.glb']);
     }
-    want.push(['/_blob/62399c62b979328684bccf9559198ed8', STAND, 'clips', 'assets/torcida_em_pe_clips.glb']);
     let left = want.length;
     const done = () => { if (--left > 0) return; ready = Object.keys(LO).length > 0; loading = false; if (ready) { console.info('[torcida] pessoas 3D prontas', Object.keys(LO).length, 'modelos'); cb && cb(); } };
     for (const [url, bag, n, local] of want) L.load(url, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => L.load(local, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => done()));
   }
   // clipes em pé: tira as trilhas de posição (cada personagem tem um tamanho; o quadril fica na pose de cada um)
-  function standClips() {
+  // cada personagem tem os clipes baixados no próprio esqueleto (nome_IDLE_STANDING...), senão os braços abrem
+  function standClips(name) {
     const g = STAND.clips; if (!g) return null;
-    if (!g._c) g._c = g.animations.map((c) => { const k = c.clone(); k.tracks = k.tracks.filter((t) => !/\.position$/.test(t.name)); return k; });
-    return g._c;
+    g._c = g._c || {};
+    if (!g._c[name]) g._c[name] = g.animations.filter((c) => c.name.indexOf(name + '_') === 0).map((c) => { const k = c.clone(); k.name = c.name.slice(name.length + 1); k.tracks = k.tracks.filter((t) => !/\.position$/.test(t.name)); return k; });
+    return g._c[name];
   }
   function prep(g) {
     g.scene.traverse((o) => {
@@ -98,7 +99,7 @@
     const n = MOB ? Math.round((COUNT[level] || 0) * .55) : COUNT[level] || 0;
     if (!ready || !n) { onSwap && onSwap(); return; }
     const list = pickSeats(seats, n);
-    const standing = STAND.clips ? seats.filter((s) => !s.sit).slice(0, MOB ? 24 : 45) : [];
+    const standing = seats.filter((s) => !s.sit).slice(0, MOB ? 24 : 45);
     group = new THREE.Group(); group.name = 'torcida-humana';
     // LOD por distância até a mesa: 24 perto, 36 no meio, o resto longe
     const order = list.map((s, i) => ({ s, i, d: Math.hypot(s.x, s.z) + s.y })).sort((a, b) => a.d - b.d);
@@ -113,7 +114,7 @@
       root.scale.setScalar(.94 + ((o.i * 37) % 13) / 100);
       group.add(root);
       const mx = new THREE.AnimationMixer(root), acts = {};
-      for (const c of src.animations) acts[c.name] = mx.clipAction(c);
+      for (const c of src.animations) if (/SEATED$/.test(c.name)) acts[c.name] = mx.clipAction(c);
       let head = null, neck = null;
       if (lod === 0) root.traverse((b) => { if (b.isBone) { if (/Head$/.test(b.name)) head = b; else if (/Neck$/.test(b.name)) neck = b; } });
       const p = { s, root, mx, acts, lod, head, neck, cur: null, next: null, at: 0, until: 0, yaw: 0, pitch: 0,
@@ -124,7 +125,6 @@
       people.push(p);
     });
     // torcedores em pé (bar, rua, clássica): modelo leve com palmas e comemoração em pé
-    const sc2 = standClips();
     standing.forEach((s, i) => {
       s.human = true;
       const name = NAMES[(i * 3 + 1) % NAMES.length], src = LO[name] || LO[NAMES[0]];
@@ -132,7 +132,7 @@
       root.position.set(s.x, s.y, s.z); root.rotation.y = s.yaw; root.scale.setScalar(.95 + ((i * 29) % 11) / 100);
       group.add(root);
       const mx = new THREE.AnimationMixer(root), acts = {};
-      for (const c of sc2) acts[c.name.replace('STANDING', 'SEATED')] = mx.clipAction(c); // usa os mesmos nomes das reações
+      for (const c of src.animations) if (/STANDING$/.test(c.name)) acts[c.name.replace('STANDING', 'SEATED')] = mx.clipAction(c); // clipes em pé do próprio personagem
       const p = { s, root, mx, acts, lod: 1, head: null, neck: null, cur: null, next: null, at: 0, until: 0, yaw: 0, pitch: 0,
         fan: Math.abs(s.z) > .4 ? Math.sign(s.z) : (i % 2 ? 1 : -1), rate: .9 + ((i * 13) % 21) / 100, acc: 0 };
       play(p, 'IDLE_SEATED', 0); if (p.cur) p.cur.time = ((i * .61) % 1) * p.cur.getClip().duration;
