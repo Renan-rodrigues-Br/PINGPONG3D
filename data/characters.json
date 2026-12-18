@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "default": "atleta",
+  "models": {
+    "mannequin": {
+      "label": "Manequim de teste (Xbot, esqueleto Mixamo)",
+      "url": "/_blob/2111f25cb918defbefca1e00f7553713",
+      "local": "assets/mannequin.glb",
+      "height": 1.75,
+      "materials": {
+        "shirt": "HighLimbs",
+        "trim": "Joints"
+      },
+      "bones": {
+        "hips": "Hips",
+        "spine": "Spine2",
+        "head": "Head",
+        "rightArm": "RightArm",
+        "rightForeArm": "RightForeArm",
+        "rightHand": "RightHand",
+        "leftArm": "LeftArm",
+        "spine0": "Spine",
+        "leftForeArm": "LeftForeArm",
+        "leftHand": "LeftHand",
+        "leftUpLeg": "LeftUpLeg",
+        "leftLeg": "LeftLeg",
+        "leftFoot": "LeftFoot",
+        "rightUpLeg": "RightUpLeg",
+        "rightLeg": "RightLeg",
+        "rightFoot": "RightFoot"
+      },
+      "attach": {
+        "back": {
+          "bone": "Spine2",
+          "pos": [
+            0,
+            0.06,
+            -0.135
+          ],
+          "rot": [
+            0,
+            180,
+            0
+          ],
+          "size": [
+            0.3,
+            0.3
+          ]
+        },
+        "chest": {
+          "bone": "Spine2",
+          "pos": [
+            -0.075,
+            0.1,
+            0.125
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.09,
+            0.06
+          ]
+        },
+        "sleeve": {
+          "bone": "RightArm",
+          "pos": [
+            0,
+            0.1,
+            0.06
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.08,
+            0.053
+          ]
+        }
+      },
+      "animations": {
+        "idle": "idle",
+        "move": "walk",
+        "serve": null,
+        "forehand": null,
+        "backhand": null,
+        "victory": null,
+        "defeat": null,
+        "celebrate": null
+      },
+      "animationFiles": []
+    },
+    "atleta": {
+      "label": "Atleta do Brasil (Meshy)",
+      "url": "/_blob/fa523c7a2777b1a4070eb5dd08fea3b8",
+      "local": "assets/atleta-brasil.glb",
+      "height": 1.78,
+      "countries": [
+        "BR"
+      ],
+      "materials": {},
+      "bones": {
+        "hips": "Hips",
+        "spine": "Spine02",
+        "spine0": "Spine",
+        "head": "Head",
+        "rightArm": "RightArm",
+        "rightForeArm": "RightForeArm",
+        "rightHand": "RightHand",
+        "leftArm": "LeftArm",
+        "leftForeArm": "LeftForeArm",
+        "leftHand": "LeftHand",
+        "leftUpLeg": "LeftUpLeg",
+        "leftLeg": "LeftLeg",
+        "leftFoot": "LeftFoot",
+        "rightUpLeg": "RightUpLeg",
+        "rightLeg": "RightLeg",
+        "rightFoot": "RightFoot"
+      },
+      "attach": {},
+      "animations": {
+        "idle": null,
+        "move": null,
+        "serve": null,
+        "forehand": null,
+        "backhand": null,
+        "victory": null,
+        "defeat": null,
+        "celebrate": null
+      },
+      "animationFiles": []
+    }
+  }
+}

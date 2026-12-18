@@ -1,0 +1,9 @@
+backup/
+*.jpg
+__pycache__/
+assets/atleta-brasil-png.glb
+assets/atleta-brasil-v2.glb
+assets/atleta-mocap*.glb
+assets/atleta-v2.glb
+assets/atleta-v3.glb
+assets/atleta-v4.glb

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "countries": [
+    { "code": "BR", "name": "Brasil", "backName": "BRASIL", "number": 10, "primary": "#f7d117", "secondary": "#009c3b", "text": "#0b5d2a",
+      "flag": "<rect width=\"30\" height=\"20\" fill=\"#009c3b\"/><polygon points=\"15,2.5 27.5,10 15,17.5 2.5,10\" fill=\"#ffdf00\"/><circle cx=\"15\" cy=\"10\" r=\"4.6\" fill=\"#002776\"/><path d=\"M10.6,9.2 Q15,7.8 19.4,10.6\" stroke=\"#fff\" stroke-width=\".7\" fill=\"none\"/>" },
+    { "code": "PA", "name": "Panamá", "backName": "PANAMÁ", "number": 7, "primary": "#d21034", "secondary": "#005293", "text": "#ffffff",
+      "flag": "<rect width=\"15\" height=\"10\" fill=\"#fff\"/><rect x=\"15\" width=\"15\" height=\"10\" fill=\"#d21034\"/><rect y=\"10\" width=\"15\" height=\"10\" fill=\"#005293\"/><rect x=\"15\" y=\"10\" width=\"15\" height=\"10\" fill=\"#fff\"/><circle cx=\"7.5\" cy=\"5\" r=\"2\" fill=\"#005293\"/><circle cx=\"22.5\" cy=\"15\" r=\"2\" fill=\"#d21034\"/>" },
+    { "code": "AR", "name": "Argentina", "backName": "ARGENTINA", "number": 10, "primary": "#9ccbf0", "secondary": "#ffffff", "text": "#1d3e74",
+      "flag": "<rect width=\"30\" height=\"20\" fill=\"#74acdf\"/><rect y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#fff\"/><circle cx=\"15\" cy=\"10\" r=\"2.2\" fill=\"#f6b40e\"/>" },
+    { "code": "US", "name": "Estados Unidos", "backName": "USA", "number": 23, "primary": "#1f2a5c", "secondary": "#b22234", "text": "#ffffff",
+      "flag": "<rect width=\"30\" height=\"20\" fill=\"#fff\"/><path d=\"M0,0H30M0,3.08H30M0,6.15H30M0,9.23H30M0,12.3H30M0,15.4H30M0,18.5H30\" stroke=\"#b22234\" stroke-width=\"1.54\" transform=\"translate(0,.77)\"/><rect width=\"12\" height=\"10.77\" fill=\"#3c3b6e\"/>" },
+    { "code": "MX", "name": "México", "backName": "MÉXICO", "number": 9, "primary": "#006847", "secondary": "#ce1126", "text": "#ffffff",
+      "flag": "<rect width=\"10\" height=\"20\" fill=\"#006847\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#ce1126\"/><circle cx=\"15\" cy=\"10\" r=\"2.2\" fill=\"#8c5a2b\"/>" },
+    { "code": "PT", "name": "Portugal", "backName": "PORTUGAL", "number": 7, "primary": "#c8102e", "secondary": "#046a38", "text": "#ffd700",
+      "flag": "<rect width=\"12\" height=\"20\" fill=\"#046a38\"/><rect x=\"12\" width=\"18\" height=\"20\" fill=\"#da291c\"/><circle cx=\"12\" cy=\"10\" r=\"3.6\" fill=\"#ffe000\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\" fill=\"#da291c\"/><circle cx=\"12\" cy=\"10\" r=\"1.4\" fill=\"#fff\"/>" },
+    { "code": "ES", "name": "Espanha", "backName": "ESPAÑA", "number": 8, "primary": "#c60b1e", "secondary": "#f1bf00", "text": "#f1bf00",
+      "flag": "<rect width=\"30\" height=\"20\" fill=\"#aa151b\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#f1bf00\"/>" },
+    { "code": "FR", "name": "França", "backName": "FRANCE", "number": 11, "primary": "#0055a4", "secondary": "#ef4135", "text": "#ffffff",
+      "flag": "<rect width=\"10\" height=\"20\" fill=\"#0055a4\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#ef4135\"/>" },
+    { "code": "DE", "name": "Alemanha", "backName": "DEUTSCHLAND", "number": 13, "primary": "#f2f2f2", "secondary": "#111111", "text": "#111111",
+      "flag": "<rect width=\"30\" height=\"6.67\" fill=\"#000\"/><rect y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#dd0000\"/><rect y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#ffce00\"/>" },
+    { "code": "JP", "name": "Japão", "backName": "JAPAN", "number": 5, "primary": "#1d2c6b", "secondary": "#bc002d", "text": "#ffffff",
+      "flag": "<rect width=\"30\" height=\"20\" fill=\"#fff\"/><circle cx=\"15\" cy=\"10\" r=\"6\" fill=\"#bc002d\"/>" },
+    { "code": "CN", "name": "China", "backName": "CHINA", "number": 1, "primary": "#de2910", "secondary": "#ffde00", "text": "#ffde00",
+      "flag": "<rect width=\"30\" height=\"20\" fill=\"#de2910\"/><polygon points=\"5.5,2.5 6.2,4.6 8.4,4.6 6.6,5.9 7.3,8 5.5,6.7 3.7,8 4.4,5.9 2.6,4.6 4.8,4.6\" fill=\"#ffde00\"/>" }
+  ]
+}
