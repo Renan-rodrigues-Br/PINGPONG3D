@@ -429,9 +429,9 @@
   function buildTable(sk) {
     const g = new THREE.Group(); const { TH, HL, HW, NET } = C;
     let topM;
-    if (sk.woodTop) { topM = new THREE.MeshStandardMaterial({ map: Tex.planks(false), roughness: .35 }); topM.map.repeat.set(1, 2); }
+    if (sk.woodTop) { topM = new THREE.MeshStandardMaterial({ map: Tex.planks(false), roughness: .55, envMapIntensity: .6 }); topM.map.repeat.set(1, 2); }
     else if (sk.concreteTop) topM = new THREE.MeshStandardMaterial({ map: Tex.concrete(true), roughness: .9 });
-    else topM = new THREE.MeshStandardMaterial({ color: lin(sk.top), roughness: .3, metalness: .05 });
+    else topM = new THREE.MeshStandardMaterial({ color: lin(sk.top), roughness: .66, metalness: 0, envMapIntensity: .55 }); // mesa oficial é fosca: sem reflexo branco de nenhum ângulo
     const top = boxAt(g, HW * 2, .03, HL * 2, topM, 0, TH - .015, 0); top.castShadow = top.receiveShadow = true;
     const lm = new THREE.MeshStandardMaterial({ color: lin(sk.line), roughness: .4, emissive: lin(sk.lineGlow ? sk.line : '#000'), emissiveIntensity: sk.lineGlow ? 1.6 : 0 });
     boxAt(g, .02, .003, HL * 2, lm, -HW + .01, TH + .001, 0); boxAt(g, .02, .003, HL * 2, lm, HW - .01, TH + .001, 0);
