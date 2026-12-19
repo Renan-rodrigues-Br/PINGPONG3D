@@ -287,6 +287,7 @@ kbd{display:inline-block;min-width:22px;padding:0 7px;margin:0 2px;border-radius
 <script src="vendor/RoomEnvironment.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
+<script src="audio-unlock.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="net-config.js"></script>
 <script src="net-online.js"></script>
@@ -497,7 +498,7 @@ function drawAim(now){
 // ---------- impacto da batida ----------
 const FX={stop:0,shake:0,flash:null};
 {const m=new THREE.Mesh(new THREE.RingGeometry(.02,.05,24),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;scene.add(m);FX.flash=m}
-function impact(k,col,p){FX.stop=Math.max(FX.stop,k>1.5?.085:k>1?.05:0);FX.shake=Math.max(FX.shake,k*.012);
+function impact(k,col,p){FX.stop=0;FX.shake=Math.max(FX.shake,k>1.5?.007:0);
  const f=FX.flash;f.visible=true;f.position.copy(p);f.material.color.set(col||'#ffffff');f.material.opacity=.9;f.scale.setScalar(1);f.userData.t=0;f.userData.k=k}
 const trail=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.019*(1-i/16),8,6),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.42*(1-i/14),depthWrite:false}));scene.add(m);trail.push(m)}
 
