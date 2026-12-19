@@ -14,6 +14,16 @@
     ch.on('broadcast', { event: 's' }, ({ payload }) => {
       if (payload && payload.id && payload.id !== me && payload.st && typeof payload.st === 'object') peers[payload.id] = { p: payload.st, t: Date.now() };
     });
+    // ping: pergunta "pi" a cada 2 s, o outro responde "po"; o tempo de ida e volta é o ping
+    const net = { me, peers, ch, ping: null, pingT: 0 };
+    ch.on('broadcast', { event: 'pi' }, ({ payload }) => {
+      if (payload && payload.id && payload.id !== me) ch.send({ type: 'broadcast', event: 'po', payload: { to: payload.id, t: payload.t } }).catch(() => {});
+    });
+    ch.on('broadcast', { event: 'po' }, ({ payload }) => {
+      if (!payload || payload.to !== me || typeof payload.t !== 'number') return;
+      const rtt = performance.now() - payload.t;
+      if (rtt >= 0 && rtt < 10000) { net.ping = net.ping == null ? rtt : net.ping * 0.6 + rtt * 0.4; net.pingT = Date.now(); }
+    });
     ch.on('broadcast', { event: 'bye' }, ({ payload }) => { if (payload && payload.id) delete peers[payload.id]; });
     await new Promise((res, rej) => {
       const to = setTimeout(() => rej(new Error('timeout')), 15000);
@@ -26,7 +36,8 @@
     const flush = () => { timer = null; if (closed) return; last = performance.now(); ch.send({ type: 'broadcast', event: 's', payload: { id: me, st: state } }).catch(() => {}); };
     // mesmo parado, avisa que continua na mesa
     const iv = setInterval(() => { if (performance.now() - last > 900) flush(); }, 1000);
-    window.__ppNet = { me, peers, ch };
+    const ip = setInterval(() => { if (!closed && Object.keys(peers).length) ch.send({ type: 'broadcast', event: 'pi', payload: { id: me, t: performance.now() } }).catch(() => {}); }, 2000);
+    window.__ppNet = net;
     return {
       presence(patch) {
         Object.assign(state, patch);
@@ -42,11 +53,11 @@
         return out;
       },
       async leave() {
-        closed = true; clearInterval(iv); if (timer) clearTimeout(timer);
+        closed = true; clearInterval(iv); clearInterval(ip); net.ping = null; if (timer) clearTimeout(timer);
         try { await ch.send({ type: 'broadcast', event: 'bye', payload: { id: me } }); } catch (e) {}
         try { await client.removeChannel(ch); } catch (e) {}
       },
     };
   }
-  window.PPNet = { ok, join };
+  window.PPNet = { ok, join, ping: () => (window.__ppNet && window.__ppNet.ping != null && Date.now() - window.__ppNet.pingT < 7000) ? window.__ppNet.ping : null };
 })();

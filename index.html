@@ -15,6 +15,13 @@ h1,h2,h3{font-family:'Archivo Black',Archivo,sans-serif;font-weight:400;line-hei
 button,input,select{font:600 16px Archivo,system-ui,sans-serif}
 :focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#perf{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:30;display:flex;gap:6px;pointer-events:auto;cursor:pointer;font:600 11px/1 system-ui,sans-serif;user-select:none}
+#perf span{padding:4px 7px;border-radius:999px;background:rgba(10,14,24,.62);color:#e8eef8;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(4px)}
+#perf b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0;background:#8a93a5}
+#perf .g b{background:#3ddc84}#perf .y b{background:#ffc94a}#perf .r b{background:#ff5a5a}
+#perf.min span:not(:first-child){display:none}
+body.imm #perf{top:calc(env(safe-area-inset-top) + 94px)}
+
 </style>
 </head>
 <body>
@@ -191,7 +198,7 @@ body.mob .pad.off{opacity:0}
     <svg id="gTrail" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4" aria-hidden="true"><polyline id="gLine" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" points="" style="transition:opacity .35s"/></svg>
     <div class="pad" id="pad" hidden><b>↔</b>Arraste aqui<br>para mover</div>
     <button class="serve" id="bServe" hidden>Sacar</button>
-    <div class="callouts" id="callouts"></div><div class="aimPad" id="aimPad" hidden><div class="ax"></div><div class="ar" id="aimAr"></div><div class="lb">segure · mire<br>e solte</div><div class="kn" id="aimKn">●</div></div><div class="shotT" id="shotT" hidden></div><div class="tmT" id="tmT" hidden></div><div id="chgBar" hidden><i></i><span>força</span></div><div class="keyhud" id="keyHud" hidden></div><button class="serve hit" id="bHit" hidden>Bater</button>
+    <div class="callouts" id="callouts"></div><div class="aimPad" id="aimPad" hidden><div class="ax"></div><div class="ar" id="aimAr"></div><div class="lb">segure · mire<br>e solte</div><div class="kn" id="aimKn">●</div></div><div class="shotT" id="shotT" hidden></div><div class="tmT" id="tmT" hidden></div><div id="perf" title="Toque ou F3 para mostrar/esconder"><span id="pfF"><b></b>-- FPS</span><span id="pfP" hidden><b></b>-- ms</span></div><div id="chgBar" hidden><i></i><span>força</span></div><div class="keyhud" id="keyHud" hidden></div><button class="serve hit" id="bHit" hidden>Bater</button>
     <div class="shots" id="shots" hidden>
       <button data-k="0" style="--c:#9ad7ff" title="Curta: fraquinha, cai perto da rede (tecla 1)"><b>🪶</b>Curta</button>
       <button data-k="1" class="on" style="--c:#3ee07a" title="Normal (tecla 2)"><b>●</b>Normal</button>
@@ -1272,9 +1279,21 @@ function frame(now){
  if((S.state==='idle'||S.state==='wait')&&now-(window.__introT||0)>7000){window.__introT=now;for(const sd of[1,-1]){const pl=players[ix(sd)];if(pl&&pl.ctrl&&!(pl.ctrl.busy&&pl.ctrl.busy()))charEvent(sd,'intro')}}
  try{ARN&&ARN.update(dt,now,{bx:B.p.x,by:B.p.y,bz:B.p.z})}catch(e){}
  {const on=S.state==='rally'||S.state==='point'||(S.state==='serve'&&!myServe());const sh=$('shots');const want=!(on&&S.mode&&!S.spect&&CTRL!=='gesto');if(sh.hidden!==want)sh.hidden=want;const ap=$('aimPad'),aoff=want||CTRL!=='botoes'||!MOB&&CTRL!=='botoes';if(ap.hidden!==aoff)ap.hidden=aoff}
- renderer.render(scene,cam);
+ renderer.render(scene,cam);perfTick(performance.now());
  requestAnimationFrame(frame);
 }
+// contador de FPS e ping (F3 ou toque para esconder)
+const PERF={n:0,t0:performance.now(),fps:0,off:false};
+try{PERF.off=localStorage.getItem('pp-perf')==='0'}catch(e){}
+function perfShow(){$('perf').classList.toggle('min',PERF.off);$('perf').style.opacity=PERF.off?.45:1}
+$('perf').addEventListener('click',()=>{PERF.off=!PERF.off;try{localStorage.setItem('pp-perf',PERF.off?'0':'1')}catch(e){}perfShow()});
+addEventListener('keydown',e=>{if(e.code==='F3'){e.preventDefault();$('perf').click()}});perfShow();
+function perfTick(now){PERF.n++;const dt=now-PERF.t0;if(dt<500)return;PERF.fps=PERF.n*1000/dt;PERF.n=0;PERF.t0=now;
+ const f=Math.round(PERF.fps),fe=$('pfF');fe.className=f>=50?'g':f>=30?'y':'r';fe.lastChild.textContent=f+' FPS';
+ const pe=$('pfP'),online=!!RM&&S.mode==='online';let p=online&&window.PPNet&&PPNet.ping?PPNet.ping():null;
+ if(!online){if(!pe.hidden)pe.hidden=true;return}pe.hidden=false;
+ if(p==null){pe.className='';pe.lastChild.textContent=window.claude&&window.claude.use&&!window.__ppNet?'ping: só no link do GitHub':'-- ms'}
+ else{p=Math.round(p);pe.className=p<=120?'g':p<=250?'y':'r';pe.lastChild.textContent=p+' ms'}}
 // cena inicial
 S.names=['Você','Robô'];S.flags=[myFlag,'MX'];setPlayers();$('sb').hidden=true;
 if(window.PPChars){PPChars.onExtra=()=>{if(CH.ok)setPlayers()}}
