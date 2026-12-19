@@ -29,6 +29,8 @@
     }
     let left = want.length;
     const done = () => { if (--left > 0) return; ready = Object.keys(LO).length > 0; loading = false; if (ready) { console.info('[torcida] pessoas 3D prontas', Object.keys(LO).length, 'modelos'); cb && cb(); } };
+    // fora do Claude o /_blob/ não existe: começa pelo arquivo local
+    if (!(window.claude && window.claude.use)) for (const w of want) { const t = w[0]; w[0] = w[3]; w[3] = t; }
     for (const [url, bag, n, local] of want) L.load(url, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => L.load(local, (g) => { prep(g); bag[n] = g; done(); }, undefined, () => done()));
   }
   // clipes em pé: tira as trilhas de posição (cada personagem tem um tamanho; o quadril fica na pose de cada um)

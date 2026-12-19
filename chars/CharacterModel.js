@@ -86,8 +86,12 @@
       const def = man.models[key || man.default];
       if (!def) throw new Error('Modelo não encontrado no characters.json: ' + key);
       let gltf;
-      try { gltf = await NS.Assets.loadGLB(def.url); }
-      catch (e) { if (!def.local) throw e; gltf = await NS.Assets.loadGLB(def.local); }
+      // fora do Claude (GitHub Pages) o /_blob/ não existe: vai direto no arquivo local
+      const inClaude = !!(window.claude && window.claude.use);
+      const order = (inClaude ? [def.url, def.local] : [def.local, def.url]).filter(Boolean);
+      let err = null;
+      for (const u of order) { try { gltf = await NS.Assets.loadGLB(u, 120000); break; } catch (e) { err = e; } }
+      if (!gltf) throw err || new Error('Modelo sem arquivo');
       if (!THREE.SkeletonUtils) throw new Error('SkeletonUtils indisponível');
       gltf.scene.updateMatrixWorld(true);
       // Mede pelos ossos: a caixa da malha com esqueleto não é confiável no r128.

@@ -1297,7 +1297,8 @@ function perfTick(now){PERF.n++;const dt=now-PERF.t0;if(dt<500)return;PERF.fps=P
 // cena inicial
 S.names=['Você','Robô'];S.flags=[myFlag,'MX'];setPlayers();$('sb').hidden=true;
 if(window.PPChars){PPChars.onExtra=()=>{if(CH.ok)setPlayers()}}
-if(window.PPChars&&PPChars.System){PPChars.System.init().then(ok=>{CH.ok=ok;CH.sys=PPChars.System;if(ok){setPlayers();if(!S.mode)$('sb').hidden=true}})}
+// atletas 3D: se a internet estiver lenta e falhar, tenta de novo e troca os bonecos quando chegar
+if(window.PPChars&&PPChars.System){let tries=0;const go=()=>PPChars.System.init().then(ok=>{CH.ok=ok;CH.sys=PPChars.System;if(ok){setPlayers();if(!S.mode)$('sb').hidden=true}else if(++tries<4){PPChars.System.status='idle';setTimeout(go,4000*tries)}});go()}
 requestAnimationFrame(frame);
 
 // estado para recarregar sem perder o que foi digitado
